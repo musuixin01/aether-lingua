@@ -1,0 +1,3270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>aether / Lingua — 成人英语音标与语感逻辑空间</title>
+<style>
+/* ==========================================================================
+   1. DESIGN TOKENS — Editorial Warm Alabaster (Light) & Obsidian Carbon (Dark)
+   Zero external fonts, zero green accents, high-contrast restrained minimalism.
+   ========================================================================== */
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-serif: "Iowan Old Style", "New York", Georgia, "Songti SC", "Noto Serif SC", serif;
+  --font-mono: "SF Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --bg-canvas: #F8F7F4;
+  --bg-surface: #FFFFFF;
+  --bg-secondary: #F1EFEA;
+  --bg-hover: #EAE7DF;
+  --header-bg: rgba(248, 247, 244, 0.88);
+  --overlay-bg: rgba(24, 24, 27, 0.42);
+
+  --border-hairline: rgba(24, 24, 27, 0.08);
+  --border-strong: rgba(24, 24, 27, 0.16);
+  --shadow-card: 0 10px 28px -14px rgba(24, 24, 27, 0.08), 0 1px 2px rgba(24, 24, 27, 0.04);
+  --shadow-float: 0 24px 48px -16px rgba(24, 24, 27, 0.18), 0 0 0 1px rgba(24, 24, 27, 0.07);
+
+  --ink-primary: #18181B;
+  --ink-secondary: #52525B;
+  --ink-muted: #8B8B94;
+
+  /* Accent 1: Editorial Indigo (voiceless / structure / neutral primary) */
+  --accent-indigo: #2B50AA;
+  --accent-indigo-soft: rgba(43, 80, 170, 0.09);
+  --accent-indigo-border: rgba(43, 80, 170, 0.26);
+
+  /* Accent 2: Warm Terracotta (voiced / vocal cord vibration / key trouble spots) */
+  --accent-terra: #C2572B;
+  --accent-terra-soft: rgba(194, 87, 43, 0.10);
+  --accent-terra-border: rgba(194, 87, 43, 0.28);
+
+  /* Vocal Tract SVG Tokens */
+  --svg-bg: #F5F3EE;
+  --svg-outline: rgba(24, 24, 27, 0.22);
+  --svg-idle: rgba(24, 24, 27, 0.16);
+  --svg-idle-fill: rgba(24, 24, 27, 0.04);
+  --svg-label: #71717A;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #0B0B0D;
+  --bg-surface: #131316;
+  --bg-secondary: #1A1A1F;
+  --bg-hover: #23232A;
+  --header-bg: rgba(11, 11, 13, 0.86);
+  --overlay-bg: rgba(0, 0, 0, 0.72);
+
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --shadow-card: 0 14px 36px -14px rgba(0, 0, 0, 0.55);
+  --shadow-float: 0 28px 56px -16px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.10);
+
+  --ink-primary: #F4F4F5;
+  --ink-secondary: #A1A1AA;
+  --ink-muted: #71717A;
+
+  --accent-indigo: #7398FF;
+  --accent-indigo-soft: rgba(115, 152, 255, 0.14);
+  --accent-indigo-border: rgba(115, 152, 255, 0.32);
+
+  --accent-terra: #EA8257;
+  --accent-terra-soft: rgba(234, 130, 87, 0.14);
+  --accent-terra-border: rgba(234, 130, 87, 0.34);
+
+  --svg-bg: #0E0E11;
+  --svg-outline: rgba(255, 255, 255, 0.20);
+  --svg-idle: rgba(255, 255, 255, 0.24);
+  --svg-idle-fill: rgba(255, 255, 255, 0.04);
+  --svg-label: #71717A;
+}
+
+/* ==========================================================================
+   2. RESET & BASE
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out);
+  min-height: 100vh;
+}
+button, input { font-family: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: none; padding: 0; }
+button:focus-visible { outline: 2px solid var(--accent-indigo); outline-offset: 2px; }
+h1, h2, h3, h4, p { margin: 0; }
+.hidden { display: none !important; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+
+/* ==========================================================================
+   3. WECHAT / QQ IN-APP BANNER
+   ========================================================================== */
+.inapp-banner {
+  background: var(--ink-primary);
+  color: var(--bg-canvas);
+  font-size: 12.5px;
+  padding: 9px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+}
+.inapp-banner strong { color: var(--accent-terra); }
+.inapp-dismiss {
+  padding: 2px 8px;
+  border-radius: 99px;
+  border: 1px solid rgba(255,255,255,0.22);
+  font-size: 11px;
+  color: inherit;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   4. 52PX SINGLE-ROW HEADER + MOBILE STRIP + STATUS CAPSULE POPOVER
+   ========================================================================== */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--header-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-hairline);
+}
+.container {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+@media (min-width: 768px) {
+  .container { padding: 0 28px; }
+}
+.header-bar {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  position: relative;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+  text-decoration: none;
+  color: inherit;
+}
+.brand-mark {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-indigo);
+  flex-shrink: 0;
+}
+.brand-lockup {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  line-height: 1;
+}
+.brand-aether {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--ink-primary);
+}
+.brand-slash {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  font-weight: 300;
+}
+.brand-lingua {
+  font-family: var(--font-serif);
+  font-size: 16.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink-primary);
+}
+
+.desktop-nav {
+  display: none;
+  align-items: center;
+  gap: 4px;
+}
+@media (min-width: 820px) {
+  .desktop-nav { display: flex; }
+}
+.mod-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  transition: background-color 0.18s var(--ease-out), color 0.18s var(--ease-out);
+}
+.mod-btn:hover { color: var(--ink-primary); background: var(--bg-secondary); }
+.mod-btn.active {
+  color: var(--ink-primary);
+  background: var(--bg-surface);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05), inset 0 0 0 1px var(--border-hairline);
+}
+.mod-num {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+.mod-btn.active .mod-num { color: var(--accent-indigo); }
+
+/* Mobile horizontal module bar */
+.mobile-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 40px;
+  overflow-x: auto;
+  border-top: 1px solid var(--border-hairline);
+  scrollbar-width: none;
+}
+.mobile-nav::-webkit-scrollbar { display: none; }
+@media (min-width: 820px) {
+  .mobile-nav { display: none; }
+}
+.mobile-nav .mod-btn {
+  padding: 5px 10px;
+  font-size: 12.5px;
+}
+
+/* Status Capsule & Popover */
+.capsule-wrap { position: relative; flex-shrink: 0; }
+.status-capsule {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 11px 0 10px;
+  border-radius: 99px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-primary);
+  transition: border-color 0.18s var(--ease-out), background-color 0.18s var(--ease-out);
+}
+.status-capsule:hover, .status-capsule[aria-expanded="true"] {
+  border-color: var(--border-strong);
+  background: var(--bg-secondary);
+}
+.capsule-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-indigo);
+}
+.capsule-dot.local { background: var(--accent-terra); }
+.capsule-text {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+}
+.capsule-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--ink-muted);
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 316px;
+  max-width: calc(100vw - 24px);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
+  padding: 16px;
+  z-index: 80;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+}
+.popover.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.pop-section { padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border-hairline); }
+.pop-section:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: none; }
+.pop-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+}
+.seg-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: var(--bg-secondary);
+  padding: 3px;
+  border-radius: 9px;
+}
+.seg-btn {
+  padding: 6px 8px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  transition: all 0.16s var(--ease-out);
+}
+.seg-btn.active {
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+.pop-action-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pop-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-primary);
+  transition: background-color 0.16s var(--ease-out);
+}
+.pop-btn:hover { background: var(--bg-hover); }
+.pop-btn small {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+.engine-meta {
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+  margin-top: 8px;
+}
+
+/* ==========================================================================
+   5. MAIN LAYOUT & SECTION HEADINGS
+   ========================================================================== */
+.main-content {
+  padding: 24px 0 88px;
+}
+@media (min-width: 768px) {
+  .main-content { padding: 30px 0 64px; }
+}
+.module-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.module-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+.module-title {
+  font-family: var(--font-serif);
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+.module-sub {
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+  margin-top: 6px;
+  max-width: 640px;
+}
+
+/* Sub-tabs inside Phonetics */
+.subtabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-secondary);
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border-hairline);
+}
+.subtab-btn {
+  padding: 6px 14px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  transition: all 0.18s var(--ease-out);
+  white-space: nowrap;
+}
+.subtab-btn.active {
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+/* Progress Pill */
+.progress-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+}
+.legend-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.dot.indigo { background: var(--accent-indigo); }
+.dot.terra { background: var(--accent-terra); }
+.progress-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.progress-track {
+  width: 88px;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--bg-secondary);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent-indigo);
+  transition: width 0.35s var(--ease-out);
+}
+
+/* ==========================================================================
+   6. 48 IPA WORKSPACE (GRID + STICKY INSPECTOR)
+   ========================================================================== */
+.phonetics-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .phonetics-layout {
+    grid-template-columns: minmax(0, 1fr) 390px;
+    gap: 28px;
+  }
+}
+
+.ipa-group {
+  margin-bottom: 24px;
+}
+.ipa-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+.ipa-group-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.ipa-group-note {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.ipa-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+  gap: 8px;
+}
+@media (min-width: 640px) {
+  .ipa-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+}
+
+.ipa-card {
+  position: relative;
+  text-align: left;
+  padding: 11px 11px 10px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  transition: transform 0.18s var(--ease-out), border-color 0.18s var(--ease-out), box-shadow 0.18s var(--ease-out), background-color 0.18s var(--ease-out);
+}
+.ipa-card:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-card);
+}
+.ipa-card.selected {
+  border-color: var(--accent-indigo);
+  background: var(--accent-indigo-soft);
+}
+.ipa-card.voiced.selected {
+  border-color: var(--accent-terra);
+  background: var(--accent-terra-soft);
+}
+.ipa-card.playing {
+  box-shadow: 0 0 0 2px var(--accent-indigo-border);
+}
+.ipa-card.voiced.playing {
+  box-shadow: 0 0 0 2px var(--accent-terra-border);
+}
+.ipa-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 3px;
+}
+.ipa-sym {
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ink-primary);
+}
+.ipa-badge {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-indigo);
+  opacity: 0.7;
+}
+.ipa-card.voiced .ipa-badge { background: var(--accent-terra); }
+.ipa-word {
+  font-size: 12px;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ipa-tag {
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mastered-mark {
+  position: absolute;
+  bottom: 8px;
+  right: 9px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ink-primary);
+  color: var(--bg-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+}
+
+/* Sticky Inspector Panel (Desktop) & Bottom Drawer (Mobile) */
+.inspector-shell {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .inspector-shell {
+    display: block;
+    position: sticky;
+    top: 70px;
+  }
+}
+.inspector-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 20px;
+}
+.insp-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.insp-symbol-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.insp-ipa {
+  font-family: var(--font-serif);
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.insp-variant {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+.insp-cat {
+  font-size: 12px;
+  color: var(--ink-secondary);
+  margin-top: 4px;
+}
+.master-toggle {
+  padding: 5px 10px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-secondary);
+  color: var(--ink-secondary);
+  transition: all 0.16s var(--ease-out);
+  flex-shrink: 0;
+}
+.master-toggle.done {
+  background: var(--ink-primary);
+  color: var(--bg-surface);
+  border-color: var(--ink-primary);
+}
+
+/* Vocal Tract Diagram */
+.tract-box {
+  background: var(--svg-bg);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  margin-bottom: 14px;
+  position: relative;
+}
+.tract-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.tract-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+}
+.voicing-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.voicing-pill.voiceless {
+  background: var(--accent-indigo-soft);
+  color: var(--accent-indigo);
+}
+.voicing-pill.voiced {
+  background: var(--accent-terra-soft);
+  color: var(--accent-terra);
+}
+
+@keyframes pulseCord {
+  0%, 100% { opacity: 0.45; transform: scaleY(0.92); }
+  50% { opacity: 1; transform: scaleY(1.12); }
+}
+.cord-vibrating {
+  transform-origin: 170px 158px;
+  animation: pulseCord 0.9s ease-in-out infinite;
+}
+
+/* Playback Controls inside Inspector */
+.play-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.btn-primary, .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.16s var(--ease-out);
+}
+.btn-primary {
+  background: var(--ink-primary);
+  color: var(--bg-surface);
+}
+.btn-primary:hover { opacity: 0.9; }
+.btn-secondary {
+  background: var(--bg-secondary);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-hairline);
+}
+.btn-secondary:hover { background: var(--bg-hover); }
+
+.insp-block {
+  margin-bottom: 12px;
+}
+.insp-block:last-child { margin-bottom: 0; }
+.insp-block-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 5px;
+}
+.insp-text {
+  font-size: 13px;
+  color: var(--ink-primary);
+  line-height: 1.55;
+}
+.insp-warn {
+  font-size: 12.5px;
+  color: var(--accent-terra);
+  background: var(--accent-terra-soft);
+  border: 1px solid var(--accent-terra-border);
+  border-radius: 9px;
+  padding: 8px 10px;
+  line-height: 1.5;
+}
+.anchor-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.anchor-chip {
+  text-align: left;
+  padding: 8px 9px;
+  border-radius: 9px;
+  background: var(--bg-secondary);
+  border: 1px solid transparent;
+  transition: all 0.16s var(--ease-out);
+}
+.anchor-chip:hover { background: var(--bg-hover); }
+.anchor-chip.speaking {
+  border-color: var(--accent-indigo);
+  background: var(--accent-indigo-soft);
+}
+.anchor-word {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+.anchor-word em {
+  font-style: normal;
+  color: var(--accent-terra);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.anchor-ipa {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+.anchor-zh {
+  font-size: 11px;
+  color: var(--ink-secondary);
+  margin-top: 1px;
+}
+
+/* Mobile floating dock + bottom sheet */
+.mobile-dock {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-float);
+}
+@media (min-width: 1024px) {
+  .mobile-dock { display: none; }
+}
+.dock-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+}
+.dock-ipa {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.dock-info {
+  min-width: 0;
+}
+.dock-word {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dock-hint {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+.dock-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.dock-btn {
+  padding: 7px 11px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay-bg);
+  z-index: 90;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s var(--ease-out);
+}
+.drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+.mobile-drawer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 86vh;
+  overflow-y: auto;
+  background: var(--bg-surface);
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  border-top: 1px solid var(--border-hairline);
+  padding: 14px 18px max(24px, env(safe-area-inset-bottom));
+  z-index: 95;
+  transform: translateY(102%);
+  transition: transform 0.28s var(--ease-out);
+}
+.mobile-drawer.open { transform: translateY(0); }
+.drawer-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--border-strong);
+  margin: 0 auto 12px;
+}
+
+/* ==========================================================================
+   7. MINIMAL PAIRS, QUIZ, PHONICS, RHYTHM, LOGIC CARDS
+   ========================================================================== */
+.cards-2col {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+@media (min-width: 768px) {
+  .cards-2col { grid-template-columns: repeat(2, 1fr); }
+}
+.cards-3col {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+@media (min-width: 680px) {
+  .cards-3col { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1080px) {
+  .cards-3col { grid-template-columns: repeat(3, 1fr); }
+}
+
+.panel-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: var(--shadow-card);
+}
+
+/* Minimal Pair Card */
+.pair-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.pair-ipa-title {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 600;
+}
+.pair-ab-btn {
+  padding: 5px 11px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--ink-primary);
+  color: var(--bg-surface);
+}
+.pair-ab-btn:hover { opacity: 0.88; }
+.pair-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.pair-word-btn {
+  text-align: left;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  border: 1px solid transparent;
+  transition: all 0.16s var(--ease-out);
+}
+.pair-word-btn:hover { background: var(--bg-hover); }
+.pair-word-btn.speaking {
+  border-color: var(--accent-indigo);
+  background: var(--accent-indigo-soft);
+}
+.pair-w { font-size: 17px; font-weight: 600; }
+.pair-p { font-family: var(--font-mono); font-size: 12px; color: var(--accent-indigo); margin-top: 2px; }
+.pair-z { font-size: 12px; color: var(--ink-secondary); margin-top: 2px; }
+.pair-tip {
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  padding-top: 10px;
+  border-top: 1px solid var(--border-hairline);
+  line-height: 1.5;
+}
+
+/* Quiz */
+.quiz-wrap {
+  max-width: 680px;
+  margin: 0 auto;
+}
+.quiz-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.quiz-metrics {
+  display: flex;
+  gap: 16px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+}
+.quiz-metrics strong { color: var(--ink-primary); }
+.quiz-prompt-box {
+  text-align: center;
+  padding: 28px 18px;
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+  margin-bottom: 16px;
+}
+.quiz-play-big {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: var(--ink-primary);
+  color: var(--bg-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  transition: transform 0.16s var(--ease-out);
+}
+.quiz-play-big:hover { transform: scale(1.05); }
+.quiz-word-reveal {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.quiz-hint {
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+}
+.quiz-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.quiz-opt {
+  padding: 16px 12px;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  text-align: center;
+  transition: all 0.16s var(--ease-out);
+}
+.quiz-opt:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--bg-secondary);
+}
+.quiz-opt-ipa {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 600;
+}
+.quiz-opt-sub {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-top: 3px;
+}
+.quiz-opt.correct {
+  border-color: var(--accent-indigo);
+  background: var(--accent-indigo-soft);
+}
+.quiz-opt.wrong {
+  border-color: var(--accent-terra);
+  background: var(--accent-terra-soft);
+}
+.quiz-feedback {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+/* Phonics */
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.filter-chip {
+  padding: 6px 13px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 500;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  color: var(--ink-secondary);
+}
+.filter-chip.active {
+  background: var(--ink-primary);
+  color: var(--bg-surface);
+  border-color: var(--ink-primary);
+}
+.phonics-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.phonics-pattern {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accent-indigo);
+}
+.phonics-ipa {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 600;
+}
+.phonics-rule {
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+.word-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.word-pill {
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: background-color 0.15s;
+}
+.word-pill:hover { background: var(--bg-hover); }
+.word-pill.speaking {
+  background: var(--accent-indigo-soft);
+  color: var(--accent-indigo);
+}
+
+/* Rhythm: Stress + Schwa Visualizer */
+.stress-card {
+  cursor: pointer;
+  transition: border-color 0.16s, transform 0.16s;
+}
+.stress-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+.syl-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px;
+  margin: 12px 0 10px;
+}
+.syl-box {
+  padding: 5px 10px;
+  border-radius: 8px;
+  text-align: center;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-hairline);
+}
+.syl-box.stressed {
+  padding: 8px 13px;
+  background: var(--accent-indigo-soft);
+  border-color: var(--accent-indigo-border);
+}
+.syl-box.schwa {
+  opacity: 0.72;
+  border-style: dashed;
+}
+.syl-txt {
+  font-size: 15px;
+  font-weight: 600;
+}
+.syl-box.stressed .syl-txt {
+  font-size: 18px;
+  color: var(--accent-indigo);
+}
+.syl-ipa {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+.syl-box.schwa .syl-ipa { color: var(--accent-terra); }
+
+/* Logic: Spatial Prepositions & Camera Framing */
+.prep-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+@media (min-width: 860px) {
+  .prep-layout { grid-template-columns: 280px 1fr; }
+}
+.prep-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.prep-tab {
+  padding: 10px 8px;
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-hairline);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+.prep-tab.active {
+  background: var(--ink-primary);
+  color: var(--bg-surface);
+  border-color: var(--ink-primary);
+}
+.prep-svg-box {
+  background: var(--svg-bg);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.sent-btn {
+  width: 100%;
+  text-align: left;
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  border: 1px solid transparent;
+  margin-bottom: 8px;
+  transition: all 0.16s var(--ease-out);
+}
+.sent-btn:last-child { margin-bottom: 0; }
+.sent-btn:hover { background: var(--bg-hover); }
+.sent-btn.speaking {
+  border-color: var(--accent-indigo);
+  background: var(--accent-indigo-soft);
+}
+.sent-en { font-size: 14.5px; font-weight: 600; }
+.sent-zh { font-size: 12.5px; color: var(--ink-secondary); margin-top: 2px; }
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay-bg);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease-out);
+}
+.modal-backdrop.open { opacity: 1; pointer-events: auto; }
+.modal-card {
+  width: 100%;
+  max-width: 620px;
+  max-height: 82vh;
+  overflow-y: auto;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
+  padding: 22px;
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.manifest-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+.manifest-item {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: var(--bg-secondary);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.manifest-item.loaded {
+  background: var(--accent-indigo-soft);
+  color: var(--accent-indigo);
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%) translateY(16px);
+  background: var(--ink-primary);
+  color: var(--bg-surface);
+  padding: 9px 16px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  box-shadow: var(--shadow-float);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 120;
+  transition: opacity 0.2s, transform 0.2s var(--ease-out);
+  white-space: nowrap;
+  max-width: calc(100vw - 32px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+footer {
+  border-top: 1px solid var(--border-hairline);
+  padding: 22px 0 36px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+</style>
+</head>
+<body>
+
+<!-- WeChat / QQ In-App Browser Guidance Banner -->
+<div id="inappBanner" class="inapp-banner hidden" role="status">
+  <span>检测到正在微信/QQ 内置浏览器中打开，发声可能受限 — 请点右上角 <strong>···</strong> 选择「在浏览器中打开」</span>
+  <button type="button" class="inapp-dismiss" id="dismissInapp">知道了</button>
+</div>
+
+<!-- 52px Minimalist Single-Row Sticky Header -->
+<header class="app-header">
+  <div class="container">
+    <div class="header-bar">
+      <a href="#top" class="brand" id="brandHome" aria-label="aether Lingua 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18M7 8v8M17 6v12M3 11v2M21 10v4"/>
+          </svg>
+        </span>
+        <span class="brand-lockup">
+          <span class="brand-aether">aether</span>
+          <span class="brand-slash">/</span>
+          <span class="brand-lingua">Lingua</span>
+        </span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="主学习模块">
+        <button type="button" class="mod-btn active" data-module="phonetics"><span class="mod-num">01</span>音标</button>
+        <button type="button" class="mod-btn" data-module="phonics"><span class="mod-num">02</span>拼读</button>
+        <button type="button" class="mod-btn" data-module="rhythm"><span class="mod-num">03</span>语流</button>
+        <button type="button" class="mod-btn" data-module="logic"><span class="mod-num">04</span>思维</button>
+      </nav>
+
+      <div class="capsule-wrap">
+        <button type="button" class="status-capsule" id="capsuleBtn" aria-haspopup="true" aria-expanded="false">
+          <span class="capsule-dot" id="capsuleDot"></span>
+          <span class="capsule-text" id="capsuleLabel">US · 1.0x</span>
+          <svg class="capsule-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2" fill="var(--bg-surface)"/>
+            <line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2" fill="var(--bg-surface)"/>
+          </svg>
+        </button>
+
+        <!-- Settings & Audio Popover -->
+        <div class="popover" id="settingsPopover" role="dialog" aria-label="偏好与音频设置">
+          <div class="pop-section">
+            <div class="pop-label"><span>口音标准</span><span>ACCENT</span></div>
+            <div class="seg-group">
+              <button type="button" class="seg-btn active" data-accent="US">美式 US</button>
+              <button type="button" class="seg-btn" data-accent="UK">英式 UK</button>
+            </div>
+          </div>
+          <div class="pop-section">
+            <div class="pop-label"><span>示范语速</span><span>SPEED</span></div>
+            <div class="seg-group">
+              <button type="button" class="seg-btn active" data-rate="1.0">常速 1.0x</button>
+              <button type="button" class="seg-btn" data-rate="0.75">慢速 0.75x</button>
+            </div>
+          </div>
+          <div class="pop-section">
+            <div class="pop-label"><span>界面外观</span><span>THEME</span></div>
+            <div class="seg-group">
+              <button type="button" class="seg-btn active" data-theme-set="light">纸感浅色</button>
+              <button type="button" class="seg-btn" data-theme-set="dark">夜间碳黑</button>
+            </div>
+          </div>
+          <div class="pop-section">
+            <div class="pop-label"><span>发声引擎与本地单音包</span><span id="localPackBadge">0/48 本地</span></div>
+            <div class="pop-action-row">
+              <button type="button" class="pop-btn" id="testAudioBtn">
+                <span>测试当前设备发声</span>
+                <small>Play</small>
+              </button>
+              <button type="button" class="pop-btn" id="importPackBtn">
+                <span>导入本地 48 音标文件夹</span>
+                <small>MP3/OGG</small>
+              </button>
+              <button type="button" class="pop-btn" id="openManifestBtn">
+                <span>查看标准部署清单</span>
+                <small>audio/phonemes</small>
+              </button>
+            </div>
+            <input type="file" id="packFileInput" webkitdirectory multiple accept="audio/*" class="hidden">
+            <p class="engine-meta" id="engineStatusText">默认启用真人词典语音（离线自动回退系统 TTS）；导入开源 MP3 后可升级 48/48 全纯单音。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Horizontal Module Strip -->
+    <nav class="mobile-nav" aria-label="移动端主学习模块">
+      <button type="button" class="mod-btn active" data-module="phonetics"><span class="mod-num">01</span>音标</button>
+      <button type="button" class="mod-btn" data-module="phonics"><span class="mod-num">02</span>拼读</button>
+      <button type="button" class="mod-btn" data-module="rhythm"><span class="mod-num">03</span>语流</button>
+      <button type="button" class="mod-btn" data-module="logic"><span class="mod-num">04</span>思维</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-content container" id="top">
+
+  <!-- ==================== MODULE 01: PHONETICS ==================== -->
+  <section id="mod-phonetics" class="module-pane">
+    <div class="module-head">
+      <div>
+        <div class="module-eyebrow">01 / PHONETICS · ARTICULATION LAB</div>
+        <h1 class="module-title">48 音标肌肉动作实验室</h1>
+        <p class="module-sub">别死记抽象符号。元音看<strong>肌肉紧张度与舌位</strong>，辅音看<strong>阻挡点与声带震动</strong>；点击任意卡片立刻听示范并观察口腔发力点。</p>
+      </div>
+      <div class="subtabs" role="tablist" aria-label="音标子视图">
+        <button type="button" class="subtab-btn active" data-subtab="chart">48 音标全图</button>
+        <button type="button" class="subtab-btn" data-subtab="pairs">易混对立 (10)</button>
+        <button type="button" class="subtab-btn" data-subtab="quiz">听音盲测</button>
+      </div>
+    </div>
+
+    <!-- Subtab 1: 48 IPA Chart + Sticky Inspector -->
+    <div id="subtab-chart">
+      <div class="progress-strip">
+        <div class="legend-group">
+          <span class="legend-item"><span class="dot indigo"></span>清音 / 常规锚点</span>
+          <span class="legend-item"><span class="dot terra"></span>浊音（声带震动）/ 重灾区</span>
+        </div>
+        <div class="progress-right">
+          <span>已掌握 <strong id="masteredCount">0</strong> / 48</span>
+          <span class="progress-track"><span class="progress-fill" id="masteredBar"></span></span>
+        </div>
+      </div>
+
+      <div class="phonetics-layout">
+        <div id="ipaGroupsContainer"></div>
+        <aside class="inspector-shell" aria-label="口腔发音剖面检查器">
+          <div class="inspector-card" id="desktopInspector"></div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Subtab 2: Minimal Pairs -->
+    <div id="subtab-pairs" class="hidden">
+      <div class="cards-2col" id="pairsContainer"></div>
+    </div>
+
+    <!-- Subtab 3: Listening Quiz -->
+    <div id="subtab-quiz" class="hidden">
+      <div class="quiz-wrap panel-card">
+        <div class="quiz-stats">
+          <div class="seg-group" style="width:200px;">
+            <button type="button" class="seg-btn active" data-quiz-mode="normal">常规模式</button>
+            <button type="button" class="seg-btn" data-quiz-mode="blind">盲听模式</button>
+          </div>
+          <div class="quiz-metrics">
+            <span>连胜 <strong id="quizStreak">0</strong></span>
+            <span>正确率 <strong id="quizAcc">—</strong></span>
+          </div>
+        </div>
+        <div class="quiz-prompt-box">
+          <button type="button" class="quiz-play-big" id="quizPlayBtn" aria-label="播放题目发音">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+          </button>
+          <div class="quiz-word-reveal" id="quizWordReveal">点击播放按钮听音辨别</div>
+          <div class="quiz-hint" id="quizHint">听清高亮发音部位，选出对应的国际音标</div>
+        </div>
+        <div class="quiz-options" id="quizOptions"></div>
+        <div class="quiz-feedback">
+          <span id="quizFeedbackText"></span>
+          <button type="button" class="btn-secondary" id="quizNextBtn">下一题</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE 02: PHONICS ==================== -->
+  <section id="mod-phonics" class="module-pane hidden">
+    <div class="module-head">
+      <div>
+        <div class="module-eyebrow">02 / PHONICS · SPELLING TO SOUND</div>
+        <h1 class="module-title">自然拼读高频映射</h1>
+        <p class="module-sub">把常见的 20 组字母与字母组合直接锚定到 48 音标，建立“见词能拼、听音能写”的直觉通道。</p>
+      </div>
+    </div>
+    <div class="filter-row" id="phonicsFilterRow">
+      <button type="button" class="filter-chip active" data-pfilter="all">全部 20 组</button>
+      <button type="button" class="filter-chip" data-pfilter="vowel">元音组合</button>
+      <button type="button" class="filter-chip" data-pfilter="cons">辅音组合</button>
+      <button type="button" class="filter-chip" data-pfilter="silent">静音与变音</button>
+    </div>
+    <div class="cards-3col" id="phonicsContainer"></div>
+  </section>
+
+  <!-- ==================== MODULE 03: RHYTHM ==================== -->
+  <section id="mod-rhythm" class="module-pane hidden">
+    <div class="module-head">
+      <div>
+        <div class="module-eyebrow">03 / RHYTHM · STRESS &amp; CONNECTED SPEECH</div>
+        <h1 class="module-title">重音、懒人音 /ə/ 与语流连读</h1>
+        <p class="module-sub">单个词认识但连成句听不懂，80% 是因为没抓住英语“重读饱满、弱读坍缩成 /ə/、词间连读失爆”的底层节奏。</p>
+      </div>
+    </div>
+
+    <div class="ipa-group-head">
+      <span class="ipa-group-title">一、重音 + 懒人音 /ə/ 可视化实验室（点击整词跟读）</span>
+      <span class="ipa-group-note">蓝色加高 = 重读音节 · 虚线退淡 = 弱读 /ə/</span>
+    </div>
+    <div class="cards-2col" id="stressContainer" style="margin-bottom:28px;"></div>
+
+    <div class="ipa-group-head">
+      <span class="ipa-group-title">二、高频口语连读与失爆（点击整句对比真实语流）</span>
+      <span class="ipa-group-note">辅音+元音连读 · 爆破音留停顿不吐气</span>
+    </div>
+    <div class="cards-3col" id="connectedContainer"></div>
+  </section>
+
+  <!-- ==================== MODULE 04: LOGIC ==================== -->
+  <section id="mod-logic" class="module-pane hidden">
+    <div class="module-head">
+      <div>
+        <div class="module-eyebrow">04 / LOGIC · NATIVE MENTAL MODELS</div>
+        <h1 class="module-title">英语底层思维模型</h1>
+        <p class="module-sub">先看现实世界里发生了什么，再看英语怎么编码。用空间原型和镜头视角，替代机械的中文逐字翻译。</p>
+      </div>
+    </div>
+
+    <div class="panel-card" style="margin-bottom:24px;">
+      <div class="ipa-group-head" style="margin-bottom:14px;">
+        <span class="ipa-group-title">一、介词空间原型（Spatial Prototypes）</span>
+        <span class="ipa-group-note">先抓物理几何画面，再自然延伸到时间与抽象场景</span>
+      </div>
+      <div class="prep-tabs" id="prepTabs">
+        <button type="button" class="prep-tab active" data-prep="at">AT</button>
+        <button type="button" class="prep-tab" data-prep="in">IN</button>
+        <button type="button" class="prep-tab" data-prep="on">ON</button>
+        <button type="button" class="prep-tab" data-prep="to">TO</button>
+      </div>
+      <div class="prep-layout" id="prepDetail"></div>
+    </div>
+
+    <div class="ipa-group-head">
+      <span class="ipa-group-title">二、镜头切换与限定系统（Camera Framing）</span>
+      <span class="ipa-group-note">同一件事改变观察镜头，英文主干结构随之切换</span>
+    </div>
+    <div class="cards-2col" id="framingContainer"></div>
+  </section>
+
+</main>
+
+<!-- Mobile Bottom Dock for Phonetics Chart -->
+<div class="mobile-dock" id="mobileDock">
+  <button type="button" class="dock-left" id="openDrawerBtn">
+    <span class="dock-ipa" id="dockIpa">/iː/</span>
+    <span class="dock-info">
+      <span class="dock-word" id="dockWord">sheep · 紧张微笑“衣”</span>
+      <span class="dock-hint">点此展开口腔剖面与避坑指南</span>
+    </span>
+  </button>
+  <div class="dock-actions">
+    <button type="button" class="dock-btn btn-primary" id="dockPlayBtn">示范</button>
+  </div>
+</div>
+
+<!-- Mobile Inspector Bottom Drawer -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<div class="mobile-drawer" id="mobileDrawer" role="dialog" aria-label="口腔剖面详情">
+  <div class="drawer-handle"></div>
+  <div id="mobileInspector"></div>
+</div>
+
+<!-- Audio Deployment Manifest Modal -->
+<div class="modal-backdrop" id="manifestModal" role="dialog" aria-modal="true" aria-label="本地音频部署清单">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <div class="module-eyebrow">LOCAL AUDIO PACK</div>
+        <h3 style="font-size:18px;font-weight:600;">48 音标本地纯单音部署清单</h3>
+      </div>
+      <button type="button" class="btn-secondary" id="closeManifestBtn" style="padding:6px 12px;">关闭</button>
+    </div>
+    <p style="font-size:13px;color:var(--ink-secondary);line-height:1.6;">
+      将从 GitHub 开源仓库（如 <code>qiyoumin/phonetic2word</code>、<code>shepherdwitty/ipa_assistant</code> 或 <code>xiaozhah/phoneme_audio</code>）获取的 MP3/OGG 放入同级 <code>./audio/phonemes/</code> 目录，或直接点击设置里的「导入本地 48 音标文件夹」实时匹配加载。已加载项高亮显示：
+    </p>
+    <div class="manifest-grid" id="manifestGrid"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<footer>
+  <div class="container footer-inner">
+    <span>aether / Lingua · 纯静态零依赖英语学习空间</span>
+    <span>快捷键：Space 播放当前示范 · Esc 关闭浮层</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ========================================================================
+     1. DATA — 48 IPA PHONEMES
+     ======================================================================== */
+  const GROUPS = [
+    { id: 'mono', title: '12 个单元音（前 / 中 / 后舌）', note: '核心不是长短，而是肌肉紧张 vs 放松' },
+    { id: 'diph', title: '8 个双元音（平滑滑行）', note: '前重后轻，一口气从起点滑向终点' },
+    { id: 'cons_easy', title: '14 个零门槛辅音（拼音直接迁移）', note: '唯一铁律：词尾绝不加中文元音' },
+    { id: 'cons_hard', title: '14 个中式发音重灾区辅音', note: '攻克这组，听感立刻脱离中式口音' }
+  ];
+
+  const PHONEMES = [
+    // 12 Monophthongs
+    { id: 'i_long', ipa: '/iː/', us: '/i/', group: 'mono', sub: '前舌 · 紧张', voiced: true, pureWord: 'E',
+      action: '嘴角用力向两边咧开呈微笑状，舌前部紧绷抬高贴近硬腭。',
+      pitfall: '保持肌肉紧张，音质清脆饱满，不能松垮。',
+      organs: ['lips', 'tongueFront', 'vocalCords'],
+      words: [
+        { w: 'sheep', hi: 'ee', ipa: '/ʃiːp/', zh: '绵羊' },
+        { w: 'see', hi: 'ee', ipa: '/siː/', zh: '看见' },
+        { w: 'tea', hi: 'ea', ipa: '/tiː/', zh: '茶' }
+      ]
+    },
+    { id: 'i_short', ipa: '/ɪ/', us: '/ɪ/', group: 'mono', sub: '前舌 · 放松', voiced: true, pureWord: null,
+      action: '嘴唇与脸颊彻底放松，下巴微降，舌位比 /iː/ 略低靠后，音色介于“衣”和“诶”之间。',
+      pitfall: '绝不是把“衣”读短！读得太像短“衣”会让 ship 听起来像 sheep。',
+      organs: ['tongueFront', 'vocalCords'],
+      words: [
+        { w: 'ship', hi: 'i', ipa: '/ʃɪp/', zh: '船' },
+        { w: 'sit', hi: 'i', ipa: '/sɪt/', zh: '坐' },
+        { w: 'big', hi: 'i', ipa: '/bɪg/', zh: '大的' }
+      ]
+    },
+    { id: 'e', ipa: '/e/', us: '/ɛ/', group: 'mono', sub: '前舌 · 小口', voiced: true, pureWord: null,
+      action: '上下齿自然张开约 1 指宽，嘴角微展但不扯紧，短促清晰发“诶”。',
+      pitfall: '下巴不要掉太低，否则会滑向大口梅花音 /æ/（bed ≠ bad）。',
+      organs: ['tongueFront', 'vocalCords'],
+      words: [
+        { w: 'bed', hi: 'e', ipa: '/bed/', zh: '床' },
+        { w: 'red', hi: 'e', ipa: '/red/', zh: '红色' },
+        { w: 'pen', hi: 'e', ipa: '/pen/', zh: '钢笔' }
+      ]
+    },
+    { id: 'ae', ipa: '/æ/', us: '/æ/', group: 'mono', sub: '前舌 · 大口', voiced: true, pureWord: null,
+      action: '嘴角向两边拉开的同时，下巴用力向下拉大（约 2.5 指宽），舌尖抵下齿背。',
+      pitfall: '开口不够大是头号通病，刻意把下巴往下压，就能把 bad 和 bed 彻底分开。',
+      organs: ['lips', 'tongueFront', 'vocalCords'],
+      words: [
+        { w: 'bad', hi: 'a', ipa: '/bæd/', zh: '坏的' },
+        { w: 'apple', hi: 'a', ipa: '/ˈæpl/', zh: '苹果' },
+        { w: 'cat', hi: 'a', ipa: '/kæt/', zh: '猫' }
+      ]
+    },
+    { id: 'er_long', ipa: '/ɜː/', us: '/ɝ/', group: 'mono', sub: '中舌 · 紧张', voiced: true, pureWord: 'er',
+      action: '舌身平放口腔中央向上微拱发力；美音舌尖微微向后卷起且不碰上腭。',
+      pitfall: '不要发成轻飘飘的中文“呃”，核心肌肉要有支撑感。',
+      organs: ['tongueCenter', 'vocalCords'],
+      words: [
+        { w: 'bird', hi: 'ir', ipa: '/bɜːd/', zh: '鸟' },
+        { w: 'work', hi: 'or', ipa: '/wɜːk/', zh: '工作' },
+        { w: 'first', hi: 'ir', ipa: '/fɜːst/', zh: '第一' }
+      ]
+    },
+    { id: 'schwa', ipa: '/ə/', us: '/ə/', group: 'mono', sub: '中舌 · 懒人音', voiced: true, pureWord: null,
+      action: '口腔、嘴唇、舌头全部处于零发力放松状态，极轻极短哼一声“呃”。',
+      pitfall: '这是英语第一高频音！非重读音节千万别按拼写读饱满，果断放松成 /ə/。',
+      organs: ['tongueCenter', 'vocalCords'],
+      words: [
+        { w: 'about', hi: 'a', ipa: '/əˈbaʊt/', zh: '关于' },
+        { w: 'banana', hi: 'a', ipa: '/bəˈnɑːnə/', zh: '香蕉' },
+        { w: 'support', hi: 'u', ipa: '/səˈpɔːt/', zh: '支持' }
+      ]
+    },
+    { id: 'caret', ipa: '/ʌ/', us: '/ʌ/', group: 'mono', sub: '中舌 · 短促', voiced: true, pureWord: null,
+      action: '嘴巴比中文“啊”小一半，舌中部放松略低，声音从口腔中后部干脆收住。',
+      pitfall: '不要把嘴巴张太大拖长成 /ɑː/，要短促有力。',
+      organs: ['tongueCenter', 'vocalCords'],
+      words: [
+        { w: 'cup', hi: 'u', ipa: '/kʌp/', zh: '杯子' },
+        { w: 'sun', hi: 'u', ipa: '/sʌn/', zh: '太阳' },
+        { w: 'love', hi: 'o', ipa: '/lʌv/', zh: '爱' }
+      ]
+    },
+    { id: 'u_long', ipa: '/uː/', us: '/u/', group: 'mono', sub: '后舌 · 紧张撅嘴', voiced: true, pureWord: 'ooh',
+      action: '双唇用力收紧成小圆孔向前突出，舌后部高高抬向软腭。',
+      pitfall: '嘴唇一定要往前撅紧，不能扁平敷衍。',
+      organs: ['lips', 'tongueBack', 'vocalCords'],
+      words: [
+        { w: 'fool', hi: 'oo', ipa: '/fuːl/', zh: '傻瓜' },
+        { w: 'food', hi: 'oo', ipa: '/fuːd/', zh: '食物' },
+        { w: 'blue', hi: 'ue', ipa: '/bluː/', zh: '蓝色' }
+      ]
+    },
+    { id: 'u_short', ipa: '/ʊ/', us: '/ʊ/', group: 'mono', sub: '后舌 · 放松微圆', voiced: true, pureWord: null,
+      action: '嘴唇自然微圆不使劲前撅，舌后部略放松，音色介于“乌”和“欧”之间。',
+      pitfall: '不要读成短版“乌”！放松嘴唇才能区分 full 和 fool、good 和 food。',
+      organs: ['lips', 'tongueBack', 'vocalCords'],
+      words: [
+        { w: 'full', hi: 'u', ipa: '/fʊl/', zh: '满的' },
+        { w: 'book', hi: 'oo', ipa: '/bʊk/', zh: '书' },
+        { w: 'good', hi: 'oo', ipa: '/gʊd/', zh: '好的' }
+      ]
+    },
+    { id: 'o_long', ipa: '/ɔː/', us: '/ɔ/', group: 'mono', sub: '后舌 · 圆唇奥', voiced: true, pureWord: 'awe',
+      action: '双唇收圆向前微突，舌后部抬高，饱满发出偏深的“奥”。',
+      pitfall: '避免滑成中文“凹”的双元音感，口型全程保持稳定。',
+      organs: ['lips', 'tongueBack', 'vocalCords'],
+      words: [
+        { w: 'port', hi: 'or', ipa: '/pɔːt/', zh: '港口' },
+        { w: 'law', hi: 'aw', ipa: '/lɔː/', zh: '法律' },
+        { w: 'more', hi: 'ore', ipa: '/mɔː/', zh: '更多' }
+      ]
+    },
+    { id: 'o_short', ipa: '/ɒ/', us: '/ɑ/', group: 'mono', sub: '后舌 · 短圆奥', voiced: true, pureWord: null,
+      action: '英音嘴唇微圆短促发“奥”；美音通常自然张大归入 /ɑː/。',
+      pitfall: '英音里保持短促放松，不拉长成 /ɔː/（pot ≠ port）。',
+      organs: ['tongueBack', 'vocalCords'],
+      words: [
+        { w: 'pot', hi: 'o', ipa: '/pɒt/', zh: '锅' },
+        { w: 'hot', hi: 'o', ipa: '/hɒt/', zh: '热的' },
+        { w: 'box', hi: 'o', ipa: '/bɒks/', zh: '盒子' }
+      ]
+    },
+    { id: 'a_long', ipa: '/ɑː/', us: '/ɑ/', group: 'mono', sub: '后舌 · 看喉咙啊', voiced: true, pureWord: 'ah',
+      action: '像看医生检查喉咙一样自然张大嘴巴，舌头放低靠后，不撅嘴。',
+      pitfall: '发声位置靠后偏深沉，比中文“啊”更有共鸣感。',
+      organs: ['tongueBack', 'vocalCords'],
+      words: [
+        { w: 'car', hi: 'ar', ipa: '/kɑː/', zh: '汽车' },
+        { w: 'park', hi: 'ar', ipa: '/pɑːk/', zh: '公园' },
+        { w: 'father', hi: 'a', ipa: '/ˈfɑːðə/', zh: '父亲' }
+      ]
+    },
+
+    // 8 Diphthongs
+    { id: 'ei', ipa: '/eɪ/', us: '/eɪ/', group: 'diph', sub: '滑向 /ɪ/', voiced: true, pureWord: 'A',
+      action: '从 /e/ 清晰起步，下巴顺势微抬，平滑滑向 /ɪ/（即字母 A 的读音）。',
+      pitfall: '必须有收尾的滑动感，不要只停在单元音“诶”上（paper 别读成“佩珀”缺滑动）。',
+      organs: ['tongueFront', 'vocalCords'],
+      words: [
+        { w: 'day', hi: 'ay', ipa: '/deɪ/', zh: '天' },
+        { w: 'name', hi: 'a', ipa: '/neɪm/', zh: '名字' },
+        { w: 'rain', hi: 'ai', ipa: '/reɪn/', zh: '雨' }
+      ]
+    },
+    { id: 'ai', ipa: '/aɪ/', us: '/aɪ/', group: 'diph', sub: '滑向 /ɪ/', voiced: true, pureWord: 'I',
+      action: '大口从“啊”起音，顺势收扁滑向 /ɪ/（即字母 I 的读音）。',
+      pitfall: '起音要饱满，过渡自然，不要切分成两个中文字。',
+      organs: ['tongueFront', 'tongueCenter', 'vocalCords'],
+      words: [
+        { w: 'time', hi: 'i', ipa: '/taɪm/', zh: '时间' },
+        { w: 'my', hi: 'y', ipa: '/maɪ/', zh: '我的' },
+        { w: 'light', hi: 'igh', ipa: '/laɪt/', zh: '光' }
+      ]
+    },
+    { id: 'oi', ipa: '/ɔɪ/', us: '/ɔɪ/', group: 'diph', sub: '滑向 /ɪ/', voiced: true, pureWord: 'oi',
+      action: '从圆唇 /ɔ/ 起步，嘴唇迅速舒展滑向 /ɪ/。',
+      pitfall: '前半段圆唇要交代清楚，再轻收尾。',
+      organs: ['lips', 'tongueFront', 'vocalCords'],
+      words: [
+        { w: 'boy', hi: 'oy', ipa: '/bɔɪ/', zh: '男孩' },
+        { w: 'voice', hi: 'oi', ipa: '/vɔɪs/', zh: '声音' },
+        { w: 'toy', hi: 'oy', ipa: '/tɔɪ/', zh: '玩具' }
+      ]
+    },
+    { id: 'ou', ipa: '/əʊ/', us: '/oʊ/', group: 'diph', sub: '滑向 /ʊ/', voiced: true, pureWord: 'O',
+      action: '英音从 /ə/、美音从 /o/ 起步，双唇收圆前突滑向 /ʊ/（即字母 O）。',
+      pitfall: '千万别发成固定不动的中文“欧”！收尾双唇一定要缩成小圆口。',
+      organs: ['lips', 'tongueBack', 'vocalCords'],
+      words: [
+        { w: 'go', hi: 'o', ipa: '/gəʊ/', zh: '去' },
+        { w: 'home', hi: 'o', ipa: '/həʊm/', zh: '家' },
+        { w: 'know', hi: 'ow', ipa: '/nəʊ/', zh: '知道' }
+      ]
+    },
+    { id: 'au', ipa: '/aʊ/', us: '/aʊ/', group: 'diph', sub: '滑向 /ʊ/', voiced: true, pureWord: 'ow',
+      action: '大口发“啊”，迅速收圆双唇滑向 /ʊ/（像被踩到脚喊“嗷”）。',
+      pitfall: '起音嘴巴张开到位，收尾双唇明显收圆。',
+      organs: ['lips', 'tongueBack', 'vocalCords'],
+      words: [
+        { w: 'now', hi: 'ow', ipa: '/naʊ/', zh: '现在' },
+        { w: 'house', hi: 'ou', ipa: '/haʊs/', zh: '房子' },
+        { w: 'loud', hi: 'ou', ipa: '/laʊd/', zh: '响亮' }
+      ]
+    },
+    { id: 'ia', ipa: '/ɪə/', us: '/ɪr/', group: 'diph', sub: '滑向 /ə/', voiced: true, pureWord: 'ear',
+      action: '从放松的 /ɪ/ 滑向中舌 /ə/；美音收尾自然卷舌。',
+      pitfall: '不要生硬读成“一啊”，保持一口气滑动。',
+      organs: ['tongueFront', 'tongueCenter', 'vocalCords'],
+      words: [
+        { w: 'near', hi: 'ear', ipa: '/nɪə/', zh: '近的' },
+        { w: 'here', hi: 'ere', ipa: '/hɪə/', zh: '这里' },
+        { w: 'idea', hi: 'ea', ipa: '/aɪˈdɪə/', zh: '想法' }
+      ]
+    },
+    { id: 'ea', ipa: '/eə/', us: '/ɛr/', group: 'diph', sub: '滑向 /ə/', voiced: true, pureWord: 'air',
+      action: '从 /e/ 起步，轻松滑向 /ə/；美音自然带卷舌。',
+      pitfall: '起音口型比 /ɪə/ 更大更松。',
+      organs: ['tongueFront', 'tongueCenter', 'vocalCords'],
+      words: [
+        { w: 'hair', hi: 'air', ipa: '/heə/', zh: '头发' },
+        { w: 'there', hi: 'ere', ipa: '/ðeə/', zh: '那里' },
+        { w: 'care', hi: 'are', ipa: '/keə/', zh: '关心' }
+      ]
+    },
+    { id: 'ua', ipa: '/ʊə/', us: '/ʊr/', group: 'diph', sub: '滑向 /ə/', voiced: true, pureWord: null,
+      action: '从放松微圆的 /ʊ/ 滑向 /ə/；现代口语中常弱化靠近 /ɔː/。',
+      pitfall: '起音嘴唇不要撅得太死，轻快过渡到 /ə/。',
+      organs: ['lips', 'tongueBack', 'tongueCenter', 'vocalCords'],
+      words: [
+        { w: 'tour', hi: 'our', ipa: '/tʊə/', zh: '旅行' },
+        { w: 'pure', hi: 'ure', ipa: '/pjʊə/', zh: '纯粹' },
+        { w: 'sure', hi: 'ure', ipa: '/ʃʊə/', zh: '确信' }
+      ]
+    },
+
+    // 14 Easy Transfer Consonants
+    { id: 'p', ipa: '/p/', us: '/p/', group: 'cons_easy', sub: '双唇爆破 · 清', voiced: false, pureWord: null,
+      action: '双唇紧闭蓄气后瞬间弹开送气，声带不震动。',
+      pitfall: '词尾（map / stop）只轻吐微气甚至留停顿，绝不能加元音读成“麦普”。',
+      organs: ['lips'],
+      words: [
+        { w: 'pen', hi: 'p', ipa: '/pen/', zh: '钢笔' },
+        { w: 'map', hi: 'p', ipa: '/mæp/', zh: '地图' },
+        { w: 'open', hi: 'p', ipa: '/ˈəʊpən/', zh: '打开' }
+      ]
+    },
+    { id: 'b', ipa: '/b/', us: '/b/', group: 'cons_easy', sub: '双唇爆破 · 浊', voiced: true, pureWord: null,
+      action: '口型与 /p/ 完全相同，双唇弹开瞬间声带震动。',
+      pitfall: '词尾（job / club）轻轻闷震收尾，不要加“布”音。',
+      organs: ['lips', 'vocalCords'],
+      words: [
+        { w: 'bed', hi: 'b', ipa: '/bed/', zh: '床' },
+        { w: 'job', hi: 'b', ipa: '/dʒɒb/', zh: '工作' },
+        { w: 'back', hi: 'b', ipa: '/bæk/', zh: '后面' }
+      ]
+    },
+    { id: 't', ipa: '/t/', us: '/t/', group: 'cons_easy', sub: '齿龈爆破 · 清', voiced: false, pureWord: null,
+      action: '舌尖紧抵上齿龈（门牙后方凸起处），蓄气弹开送气，声带不震。',
+      pitfall: '词尾（cat / hot）切忌读成“开特”；美音夹在元音间常闪音化近 /d/（water）。',
+      organs: ['alveolar', 'tongueFront'],
+      words: [
+        { w: 'tea', hi: 't', ipa: '/tiː/', zh: '茶' },
+        { w: 'cat', hi: 't', ipa: '/kæt/', zh: '猫' },
+        { w: 'time', hi: 't', ipa: '/taɪm/', zh: '时间' }
+      ]
+    },
+    { id: 'd', ipa: '/d/', us: '/d/', group: 'cons_easy', sub: '齿龈爆破 · 浊', voiced: true, pureWord: null,
+      action: '舌尖抵上齿龈弹开，同时声带震动。',
+      pitfall: '词尾（good / bed）轻短收住，不要拖出“德”音。',
+      organs: ['alveolar', 'tongueFront', 'vocalCords'],
+      words: [
+        { w: 'dog', hi: 'd', ipa: '/dɒg/', zh: '狗' },
+        { w: 'good', hi: 'd', ipa: '/gʊd/', zh: '好的' },
+        { w: 'day', hi: 'd', ipa: '/deɪ/', zh: '天' }
+      ]
+    },
+    { id: 'k', ipa: '/k/', us: '/k/', group: 'cons_easy', sub: '软腭爆破 · 清', voiced: false, pureWord: null,
+      action: '舌后部抬起紧贴软腭堵气，突然放开送气，声带不震。',
+      pitfall: '词尾（book / back）绝不读成“布克”，气流极轻。',
+      organs: ['velum', 'tongueBack'],
+      words: [
+        { w: 'key', hi: 'k', ipa: '/kiː/', zh: '钥匙' },
+        { w: 'book', hi: 'k', ipa: '/bʊk/', zh: '书' },
+        { w: 'cat', hi: 'c', ipa: '/kæt/', zh: '猫' }
+      ]
+    },
+    { id: 'g', ipa: '/g/', us: '/g/', group: 'cons_easy', sub: '软腭爆破 · 浊', voiced: true, pureWord: null,
+      action: '舌后部抵软腭放开，声带同时震动。',
+      pitfall: '词尾（big / bag）不要补发“格”音。',
+      organs: ['velum', 'tongueBack', 'vocalCords'],
+      words: [
+        { w: 'go', hi: 'g', ipa: '/gəʊ/', zh: '去' },
+        { w: 'big', hi: 'g', ipa: '/bɪg/', zh: '大的' },
+        { w: 'game', hi: 'g', ipa: '/geɪm/', zh: '游戏' }
+      ]
+    },
+    { id: 'f', ipa: '/f/', us: '/f/', group: 'cons_easy', sub: '咬唇擦音 · 清', voiced: false, pureWord: null,
+      action: '上齿轻触下唇内侧，气流从齿唇缝隙摩擦而出，声带不震。',
+      pitfall: '比拼音 f 摩擦更清晰，注意和浊音 /v/ 配对记忆。',
+      organs: ['lips', 'teeth'],
+      words: [
+        { w: 'five', hi: 'f', ipa: '/faɪv/', zh: '五' },
+        { w: 'coffee', hi: 'ff', ipa: '/ˈkɒfi/', zh: '咖啡' },
+        { w: 'phone', hi: 'ph', ipa: '/fəʊn/', zh: '电话' }
+      ]
+    },
+    { id: 's', ipa: '/s/', us: '/s/', group: 'cons_easy', sub: '齿龈擦音 · 清', voiced: false, pureWord: null,
+      action: '舌尖靠近上齿龈留细缝，纯气流嘶嘶吹出，声带不震。',
+      pitfall: '不要伸舌头咬住，咬舌会变成 /θ/（sink ≠ think）。',
+      organs: ['alveolar', 'tongueFront'],
+      words: [
+        { w: 'sun', hi: 's', ipa: '/sʌn/', zh: '太阳' },
+        { w: 'city', hi: 'c', ipa: '/ˈsɪti/', zh: '城市' },
+        { w: 'bus', hi: 's', ipa: '/bʌs/', zh: '公交' }
+      ]
+    },
+    { id: 'h', ipa: '/h/', us: '/h/', group: 'cons_easy', sub: '喉擦音 · 清', voiced: false, pureWord: null,
+      action: '嘴巴放松，像冬天往手上哈热气一样呼气，声带不震。',
+      pitfall: '中文“喝”带软腭摩擦，英文 /h/ 非常轻柔，喉咙不刮擦。',
+      organs: ['velum'],
+      words: [
+        { w: 'hat', hi: 'h', ipa: '/hæt/', zh: '帽子' },
+        { w: 'home', hi: 'h', ipa: '/həʊm/', zh: '家' },
+        { w: 'who', hi: 'wh', ipa: '/huː/', zh: '谁' }
+      ]
+    },
+    { id: 'm', ipa: '/m/', us: '/m/', group: 'cons_easy', sub: '双唇鼻音 · 浊', voiced: true, pureWord: null,
+      action: '双唇紧闭，气流完全从鼻腔送出，声带震动。',
+      pitfall: '词尾（time / home）嘴唇一定要闭拢收音，否则会变成 /n/。',
+      organs: ['lips', 'vocalCords'],
+      words: [
+        { w: 'map', hi: 'm', ipa: '/mæp/', zh: '地图' },
+        { w: 'time', hi: 'm', ipa: '/taɪm/', zh: '时间' },
+        { w: 'make', hi: 'm', ipa: '/meɪk/', zh: '制作' }
+      ]
+    },
+    { id: 'n', ipa: '/n/', us: '/n/', group: 'cons_easy', sub: '前鼻音 · 浊', voiced: true, pureWord: null,
+      action: '舌尖紧紧顶住上齿龈，嘴唇微开，气流从鼻腔送出，声带震动。',
+      pitfall: '词尾（sun / pen）舌尖必须抵住上齿龈停稳，别偷懒发成后鼻音。',
+      organs: ['alveolar', 'tongueFront', 'vocalCords'],
+      words: [
+        { w: 'no', hi: 'n', ipa: '/nəʊ/', zh: '不' },
+        { w: 'sun', hi: 'n', ipa: '/sʌn/', zh: '太阳' },
+        { w: 'know', hi: 'kn', ipa: '/nəʊ/', zh: '知道' }
+      ]
+    },
+    { id: 'ng', ipa: '/ŋ/', us: '/ŋ/', group: 'cons_easy', sub: '后鼻音 · 浊', voiced: true, pureWord: null,
+      action: '舌尖放松放低，舌后根抬起顶住软腭，气流从鼻腔嗡鸣送出。',
+      pitfall: '不要在词尾额外爆出 /g/（sing 结尾是纯鼻音，不是“星格”）。',
+      organs: ['velum', 'tongueBack', 'vocalCords'],
+      words: [
+        { w: 'sing', hi: 'ng', ipa: '/sɪŋ/', zh: '唱歌' },
+        { w: 'long', hi: 'ng', ipa: '/lɒŋ/', zh: '长的' },
+        { w: 'think', hi: 'n', ipa: '/θɪŋk/', zh: '思考' }
+      ]
+    },
+    { id: 'w', ipa: '/w/', us: '/w/', group: 'cons_easy', sub: '双唇半元音 · 浊', voiced: true, pureWord: null,
+      action: '双唇先用力撅圆像准备发“乌”，再迅速滑向后面的元音。',
+      pitfall: '嘴唇一定要圆撅，绝不能用上牙咬下唇（咬唇就变成 /v/ 了）。',
+      organs: ['lips', 'tongueBack', 'vocalCords'],
+      words: [
+        { w: 'we', hi: 'w', ipa: '/wiː/', zh: '我们' },
+        { w: 'work', hi: 'w', ipa: '/wɜːk/', zh: '工作' },
+        { w: 'water', hi: 'w', ipa: '/ˈwɔːtə/', zh: '水' }
+      ]
+    },
+    { id: 'j', ipa: '/j/', us: '/j/', group: 'cons_easy', sub: '硬腭半元音 · 浊', voiced: true, pureWord: null,
+      action: '舌前部向硬腭抬高，轻快滑向后接元音，近似拼音声母 y。',
+      pitfall: '最高频符号陷阱！/j/ 读 y（yes），绝对不是字母 J 的“知”音（那是 /dʒ/）。',
+      organs: ['palate', 'tongueFront', 'vocalCords'],
+      words: [
+        { w: 'yes', hi: 'y', ipa: '/jes/', zh: '是的' },
+        { w: 'you', hi: 'y', ipa: '/juː/', zh: '你' },
+        { w: 'year', hi: 'y', ipa: '/jɪə/', zh: '年' }
+      ]
+    },
+
+    // 14 Hard / Trouble-spot Consonants
+    { id: 'v', ipa: '/v/', us: '/v/', group: 'cons_hard', sub: '咬唇音 · 浊', voiced: true, pureWord: null,
+      action: '上齿轻咬下唇内侧，气流从缝隙摩擦冲出，同时喉结明显震动。',
+      pitfall: '头号中式口音！千万别省事读成 /w/（very ≠ wery，love 词尾也要轻咬下唇）。',
+      organs: ['lips', 'teeth', 'vocalCords'],
+      words: [
+        { w: 'very', hi: 'v', ipa: '/ˈveri/', zh: '非常' },
+        { w: 'voice', hi: 'v', ipa: '/vɔɪs/', zh: '声音' },
+        { w: 'love', hi: 'v', ipa: '/lʌv/', zh: '爱' }
+      ]
+    },
+    { id: 'theta', ipa: '/θ/', us: '/θ/', group: 'cons_hard', sub: '咬舌音 · 清', voiced: false, pureWord: null,
+      action: '舌尖轻轻探出放在上下门牙之间，从齿舌缝轻柔吹气，声带不震。',
+      pitfall: '绝不能缩回舌头读成 /s/！think 读成 sink 意思完全变了。',
+      organs: ['teeth', 'tongueFront'],
+      words: [
+        { w: 'think', hi: 'th', ipa: '/θɪŋk/', zh: '思考' },
+        { w: 'thank', hi: 'th', ipa: '/θæŋk/', zh: '感谢' },
+        { w: 'month', hi: 'th', ipa: '/mʌnθ/', zh: '月份' }
+      ]
+    },
+    { id: 'eth', ipa: '/ð/', us: '/ð/', group: 'cons_hard', sub: '咬舌音 · 浊', voiced: true, pureWord: null,
+      action: '舌尖同样轻放上下齿之间，不猛吹气而是震动声带发出低沉摩擦音。',
+      pitfall: '别读成 /z/ 或 /d/（this 别读成 zis，they 别读成 day）。',
+      organs: ['teeth', 'tongueFront', 'vocalCords'],
+      words: [
+        { w: 'this', hi: 'th', ipa: '/ðɪs/', zh: '这个' },
+        { w: 'they', hi: 'th', ipa: '/ðeɪ/', zh: '他们' },
+        { w: 'mother', hi: 'th', ipa: '/ˈmʌðə/', zh: '母亲' }
+      ]
+    },
+    { id: 'z', ipa: '/z/', us: '/z/', group: 'cons_hard', sub: '蜂鸣擦音 · 浊', voiced: true, pureWord: null,
+      action: '舌位与 /s/ 相同，但声带持续嗡嗡震动，像蜜蜂在耳边飞。',
+      pitfall: '别读成拼音 z（资）！/z/ 可以持续拉长发“兹——”。',
+      organs: ['alveolar', 'tongueFront', 'vocalCords'],
+      words: [
+        { w: 'zoo', hi: 'z', ipa: '/zuː/', zh: '动物园' },
+        { w: 'is', hi: 's', ipa: '/ɪz/', zh: '是' },
+        { w: 'music', hi: 's', ipa: '/ˈmjuːzɪk/', zh: '音乐' }
+      ]
+    },
+    { id: 'sh', ipa: '/ʃ/', us: '/ʃ/', group: 'cons_hard', sub: '撅嘴擦音 · 清', voiced: false, pureWord: null,
+      action: '双唇明显向前撅起成喇叭口，舌叶靠近硬腭前部送出浑厚气流（像让人安静的“嘘”）。',
+      pitfall: '嘴唇扁平就会变成中文“西”！一定要先把嘴撅出来。',
+      organs: ['lips', 'palate', 'tongueFront'],
+      words: [
+        { w: 'she', hi: 'sh', ipa: '/ʃiː/', zh: '她' },
+        { w: 'shop', hi: 'sh', ipa: '/ʃɒp/', zh: '商店' },
+        { w: 'action', hi: 'ti', ipa: '/ˈækʃən/', zh: '行动' }
+      ]
+    },
+    { id: 'zh', ipa: '/ʒ/', us: '/ʒ/', group: 'cons_hard', sub: '撅嘴擦音 · 浊', voiced: true, pureWord: null,
+      action: '口型与 /ʃ/ 完全一样（双唇前撅），加入声带持续震动。',
+      pitfall: '不要读成拼音“日”，双唇前撅且舌尖不卷碰上腭。',
+      organs: ['lips', 'palate', 'tongueFront', 'vocalCords'],
+      words: [
+        { w: 'vision', hi: 'si', ipa: '/ˈvɪʒən/', zh: '视觉' },
+        { w: 'measure', hi: 's', ipa: '/ˈmeʒə/', zh: '测量' },
+        { w: 'usually', hi: 's', ipa: '/ˈjuːʒuəli/', zh: '通常' }
+      ]
+    },
+    { id: 'r', ipa: '/r/', us: '/ɹ/', group: 'cons_hard', sub: '悬空卷舌 · 浊', voiced: true, pureWord: null,
+      action: '双唇微向前撅圆，舌尖向口腔后上方卷起悬空（绝不碰触上腭），声带震动。',
+      pitfall: '切忌发成中文“日”！一旦舌尖碰到上腭产生刮擦就错了。',
+      organs: ['lips', 'palate', 'tongueCenter', 'vocalCords'],
+      words: [
+        { w: 'red', hi: 'r', ipa: '/red/', zh: '红色' },
+        { w: 'right', hi: 'r', ipa: '/raɪt/', zh: '正确' },
+        { w: 'write', hi: 'wr', ipa: '/raɪt/', zh: '写' }
+      ]
+    },
+    { id: 'ch', ipa: '/tʃ/', us: '/tʃ/', group: 'cons_hard', sub: '撅嘴破擦 · 清', voiced: false, pureWord: null,
+      action: '双唇前撅，舌端先抵上齿龈后部堵气，再顺势摩擦爆破（偏圆唇“吃”）。',
+      pitfall: '词尾（watch / much）轻短收声，绝不拖出“吃”的元音尾音。',
+      organs: ['lips', 'alveolar', 'palate'],
+      words: [
+        { w: 'chair', hi: 'ch', ipa: '/tʃeə/', zh: '椅子' },
+        { w: 'watch', hi: 'tch', ipa: '/wɒtʃ/', zh: '手表' },
+        { w: 'check', hi: 'ch', ipa: '/tʃek/', zh: '检查' }
+      ]
+    },
+    { id: 'jh', ipa: '/dʒ/', us: '/dʒ/', group: 'cons_hard', sub: '撅嘴破擦 · 浊', voiced: true, pureWord: null,
+      action: '口型同 /tʃ/（双唇微撅），爆破摩擦同时声带强力震动。',
+      pitfall: '词尾（age / orange）注意声带震动，不要发成清音 /tʃ/。',
+      organs: ['lips', 'alveolar', 'palate', 'vocalCords'],
+      words: [
+        { w: 'job', hi: 'j', ipa: '/dʒɒb/', zh: '工作' },
+        { w: 'age', hi: 'ge', ipa: '/eɪdʒ/', zh: '年龄' },
+        { w: 'just', hi: 'j', ipa: '/dʒʌst/', zh: '仅仅' }
+      ]
+    },
+    { id: 'tr', ipa: '/tr/', us: '/tr/', group: 'cons_hard', sub: '卷舌破擦 · 清', voiced: false, pureWord: null,
+      action: '嘴唇微撅，舌尖抵上齿龈后部后带卷舌气流一次爆出（近似纯辅音版“戳”）。',
+      pitfall: '是一个整体音，千万不要拆成“特-若”两个音节。',
+      organs: ['lips', 'alveolar', 'tongueFront'],
+      words: [
+        { w: 'tree', hi: 'tr', ipa: '/triː/', zh: '树' },
+        { w: 'try', hi: 'tr', ipa: '/traɪ/', zh: '尝试' },
+        { w: 'train', hi: 'tr', ipa: '/treɪn/', zh: '火车' }
+      ]
+    },
+    { id: 'dr', ipa: '/dr/', us: '/dr/', group: 'cons_hard', sub: '卷舌破擦 · 浊', voiced: true, pureWord: null,
+      action: '口型同 /tr/，舌尖抵上齿龈后部配合声带震动一次爆出（近似纯辅音版“捉”）。',
+      pitfall: '一气呵成，不要拆分成“德-若”。',
+      organs: ['lips', 'alveolar', 'tongueFront', 'vocalCords'],
+      words: [
+        { w: 'dry', hi: 'dr', ipa: '/draɪ/', zh: '干的' },
+        { w: 'dream', hi: 'dr', ipa: '/driːm/', zh: '梦想' },
+        { w: 'drive', hi: 'dr', ipa: '/draɪv/', zh: '驾驶' }
+      ]
+    },
+    { id: 'ts', ipa: '/ts/', us: '/ts/', group: 'cons_hard', sub: '齿龈破擦 · 清', voiced: false, pureWord: null,
+      action: '舌尖轻抵上齿龈后短促擦出气流（纯辅音版“次”），声带不震。',
+      pitfall: '多出现在复数或三单词尾，要轻快收住，别读成响亮的中文“次”。',
+      organs: ['alveolar', 'tongueFront'],
+      words: [
+        { w: 'cats', hi: 'ts', ipa: '/kæts/', zh: '猫（复数）' },
+        { w: 'hats', hi: 'ts', ipa: '/hæts/', zh: '帽子（复数）' },
+        { w: 'lights', hi: 'ts', ipa: '/laɪts/', zh: '灯光' }
+      ]
+    },
+    { id: 'dz', ipa: '/dz/', us: '/dz/', group: 'cons_hard', sub: '齿龈破擦 · 浊', voiced: true, pureWord: null,
+      action: '舌位同 /ts/，爆破同时声带震动（纯辅音版“资”）。',
+      pitfall: '出现在浊辅音后的复数词尾，轻短带过，绝不拖元音。',
+      organs: ['alveolar', 'tongueFront', 'vocalCords'],
+      words: [
+        { w: 'beds', hi: 'ds', ipa: '/bedz/', zh: '床（复数）' },
+        { w: 'hands', hi: 'ds', ipa: '/hændz/', zh: '手（复数）' },
+        { w: 'cards', hi: 'ds', ipa: '/kɑːdz/', zh: '卡片' }
+      ]
+    },
+    { id: 'l', ipa: '/l/', us: '/l/', group: 'cons_hard', sub: '双面边音 · 浊', voiced: true, pureWord: null,
+      action: '词首清晰 L：舌尖顶上齿龈弹开（like）；词尾模糊 L：舌尖顶上齿龈同时舌后根微抬，气流从舌两侧溢出带轻微“欧”感（milk）。',
+      pitfall: '词尾 L 最容易被彻底吞掉或读成卷舌“儿”！读 milk、ball 时把舌尖稳稳顶到上齿龈。',
+      organs: ['alveolar', 'tongueFront', 'tongueBack', 'vocalCords'],
+      words: [
+        { w: 'like', hi: 'l', ipa: '/laɪk/', zh: '喜欢（清晰L）' },
+        { w: 'milk', hi: 'l', ipa: '/mɪlk/', zh: '牛奶（模糊L）' },
+        { w: 'ball', hi: 'll', ipa: '/bɔːl/', zh: '球（模糊L）' }
+      ]
+    }
+  ];
+
+  const MINIMAL_PAIRS = [
+    { id: 'p1', title: '/iː/ vs /ɪ/', a: { w: 'sheep', ipa: '/ʃiːp/', zh: '绵羊' }, b: { w: 'ship', ipa: '/ʃɪp/', zh: '船' }, tip: 'sheep 嘴角紧绷微笑；ship 全脸放松，音色介于“衣”和“诶”之间。' },
+    { id: 'p2', title: '/e/ vs /æ/', a: { w: 'bed', ipa: '/bed/', zh: '床' }, b: { w: 'bad', ipa: '/bæd/', zh: '坏的' }, tip: 'bed 开口约 1 指；bad 下巴用力往下拉到 2.5 指宽。' },
+    { id: 'p3', title: '/uː/ vs /ʊ/', a: { w: 'fool', ipa: '/fuːl/', zh: '傻瓜' }, b: { w: 'full', ipa: '/fʊl/', zh: '满的' }, tip: 'fool 撅紧小圆嘴；full 嘴唇微松，听感偏向短促“欧乌”。' },
+    { id: 'p4', title: '/ɔː/ vs /ɒ/', a: { w: 'port', ipa: '/pɔːt/', zh: '港口' }, b: { w: 'pot', ipa: '/pɒt/', zh: '锅' }, tip: 'port 双唇收圆饱满；pot 短促利落（美音自然张口近似 /ɑ/）。' },
+    { id: 'p5', title: '/θ/ vs /s/', a: { w: 'think', ipa: '/θɪŋk/', zh: '思考' }, b: { w: 'sink', ipa: '/sɪŋk/', zh: '下沉' }, tip: 'think 必须轻咬舌尖吹气；sink 舌尖藏在齿龈后。' },
+    { id: 'p6', title: '/ð/ vs /d/', a: { w: 'they', ipa: '/ðeɪ/', zh: '他们' }, b: { w: 'day', ipa: '/deɪ/', zh: '天' }, tip: 'they 轻咬舌尖震声带摩擦；day 舌尖顶上齿龈干脆爆破。' },
+    { id: 'p7', title: '/v/ vs /w/', a: { w: 'very', ipa: '/ˈveri/', zh: '非常' }, b: { w: 'wary', ipa: '/ˈweəri/', zh: '谨慎的' }, tip: 'very 上牙轻咬下唇震声带；wary 双唇撅圆绝不碰牙齿。' },
+    { id: 'p8', title: '/ʃ/ vs /s/', a: { w: 'she', ipa: '/ʃiː/', zh: '她' }, b: { w: 'see', ipa: '/siː/', zh: '看见' }, tip: 'she 双唇前撅像喊“嘘”；see 嘴角平展细缝吹气。' },
+    { id: 'p9', title: '/r/ vs /l/', a: { w: 'right', ipa: '/raɪt/', zh: '正确' }, b: { w: 'light', ipa: '/laɪt/', zh: '光' }, tip: 'right 舌尖悬空向后卷不碰上腭；light 舌尖明确顶住上齿龈。' },
+    { id: 'p10', title: '/n/ vs /l/', a: { w: 'night', ipa: '/naɪt/', zh: '夜晚' }, b: { w: 'light', ipa: '/laɪt/', zh: '光' }, tip: 'night 气流走鼻腔（捏住鼻子发不出来）；light 气流从舌两侧走口腔。' }
+  ];
+
+  const PHONICS = [
+    { cat: 'vowel', pat: 'ee / ea', ipa: '/iː/', rule: '高频发紧张微笑长音 /iː/（少数 ea 发 /e/ 如 bread）', words: ['see', 'sleep', 'tea', 'clean'] },
+    { cat: 'vowel', pat: 'a_e / ai / ay', ipa: '/eɪ/', rule: '元音+辅音+不发音 e（Magic E）发字母 A 本音', words: ['name', 'make', 'rain', 'day'] },
+    { cat: 'vowel', pat: 'i_e / igh / y', ipa: '/aɪ/', rule: 'Magic E 或 igh（gh 不发音）发字母 I 本音', words: ['time', 'like', 'light', 'night'] },
+    { cat: 'vowel', pat: 'o_e / oa / ow', ipa: '/əʊ/', rule: '发字母 O 本音，收尾双唇明显收圆', words: ['home', 'note', 'boat', 'know'] },
+    { cat: 'vowel', pat: 'oo', ipa: '/uː/ · /ʊ/', rule: '多数发紧张 /uː/；遇 k/d 等高频词常发放松 /ʊ/', words: ['food', 'cool', 'book', 'good'] },
+    { cat: 'vowel', pat: 'ou / ow', ipa: '/aʊ/', rule: '大口起音迅速收圆滑向 /ʊ/', words: ['house', 'out', 'now', 'down'] },
+    { cat: 'vowel', pat: 'oi / oy', ipa: '/ɔɪ/', rule: 'oi 多在词中，oy 多在词尾，均发 /ɔɪ/', words: ['voice', 'coin', 'boy', 'enjoy'] },
+    { cat: 'vowel', pat: 'ar', ipa: '/ɑː/', rule: '字母组合 ar 发深沉“看喉咙啊”，美音带卷舌', words: ['car', 'park', 'start', 'hard'] },
+    { cat: 'vowel', pat: 'er / ir / ur', ipa: '/ɜː/', rule: '重读音节中三组同音，均发紧张中舌 /ɜː/', words: ['her', 'bird', 'first', 'turn'] },
+    { cat: 'vowel', pat: 'or / aw / au', ipa: '/ɔː/', rule: '圆唇发饱满 /ɔː/（or 在 w 后常变 /ɜː/ 如 work）', words: ['port', 'short', 'law', 'autumn'] },
+    { cat: 'cons', pat: 'th', ipa: '/θ/ · /ð/', rule: '实词多发清咬舌 /θ/；代词/冠词（this/the/they）多发浊咬舌 /ð/', words: ['think', 'thank', 'this', 'they'] },
+    { cat: 'cons', pat: 'sh', ipa: '/ʃ/', rule: '固定发撅嘴清擦音 /ʃ/', words: ['she', 'shop', 'finish', 'push'] },
+    { cat: 'cons', pat: 'ch / tch', ipa: '/tʃ/', rule: '固定发撅嘴清破擦音 /tʃ/', words: ['chair', 'check', 'watch', 'match'] },
+    { cat: 'cons', pat: 'ph', ipa: '/f/', rule: '希腊词源组合，稳定发咬唇清音 /f/', words: ['phone', 'photo', 'graph', 'phase'] },
+    { cat: 'cons', pat: 'ck', ipa: '/k/', rule: '紧跟短元音后，双字母只发一个清爆破 /k/', words: ['back', 'check', 'clock', 'quick'] },
+    { cat: 'cons', pat: 'ng', ipa: '/ŋ/', rule: '发纯后鼻音 /ŋ/，词尾不吐 /g/', words: ['sing', 'long', 'morning', 'strong'] },
+    { cat: 'cons', pat: 'tion / sion', ipa: '/ʃən/ · /ʒən/', rule: '高频名词后缀，-tion 稳定发 /ʃən/，元音+sion 常发 /ʒən/', words: ['action', 'station', 'vision', 'decision'] },
+    { cat: 'silent', pat: 'kn / wr', ipa: '/n/ · /r/', rule: '词首 k 与 w 彻底静音，直接发后面的 n / r', words: ['know', 'knee', 'write', 'wrong'] },
+    { cat: 'silent', pat: 'qu', ipa: '/kw/', rule: 'q 几乎总与 u 绑定，发 /kw/（先爆破再撅嘴）', words: ['quick', 'quiet', 'question', 'quality'] },
+    { cat: 'silent', pat: 'c (+e/i/y)', ipa: '/s/', rule: '软 C 规则：c 遇到 e/i/y 变发 /s/，其余发 /k/', words: ['city', 'center', 'cycle', 'cat'] }
+  ];
+
+  const STRESS_WORDS = [
+    { word: 'about', zh: '关于', tip: '首音节彻底放松成 /ə/，能量全砸在 bout 上。',
+      syls: [{ t: 'a', ipa: 'ə', kind: 'schwa' }, { t: 'BOUT', ipa: 'ˈbaʊt', kind: 'stressed' }] },
+    { word: 'banana', zh: '香蕉', tip: '三个 a 只有中间重读，首尾两个全坍缩成 /ə/。',
+      syls: [{ t: 'ba', ipa: 'bə', kind: 'schwa' }, { t: 'NA', ipa: 'ˈnɑː', kind: 'stressed' }, { t: 'na', ipa: 'nə', kind: 'schwa' }] },
+    { word: 'photography', zh: '摄影', tip: '重音落在第二音节 TO，前后非重读音节全部弱化。',
+      syls: [{ t: 'pho', ipa: 'fə', kind: 'schwa' }, { t: 'TOG', ipa: 'ˈtɒg', kind: 'stressed' }, { t: 'ra', ipa: 'rə', kind: 'schwa' }, { t: 'phy', ipa: 'fi', kind: 'normal' }] },
+    { word: 'comfortable', zh: '舒适的', tip: '自然口语常压缩为 3 拍（COMF-ter-ble），绝不按 4 拍硬念。',
+      syls: [{ t: 'COMF', ipa: 'ˈkʌmf', kind: 'stressed' }, { t: 'ta', ipa: 'tə', kind: 'schwa' }, { t: 'ble', ipa: 'bl', kind: 'schwa' }] },
+    { word: 'chocolate', zh: '巧克力', tip: '中间 o 在自然语流中几乎吞掉，压缩成两拍 CHOC-lət。',
+      syls: [{ t: 'CHOC', ipa: 'ˈtʃɒk', kind: 'stressed' }, { t: 'late', ipa: 'lət', kind: 'schwa' }] },
+    { word: 'interesting', zh: '有趣的', tip: '中音节压缩，自然听感更像 IN-trə-stɪŋ（3 拍）。',
+      syls: [{ t: 'IN', ipa: 'ˈɪn', kind: 'stressed' }, { t: 'tre', ipa: 'trə', kind: 'schwa' }, { t: 'sting', ipa: 'stɪŋ', kind: 'normal' }] },
+    { word: 'support', zh: '支持', tip: '首音节不要读成“萨”，轻带 /sə/ 后立刻爆发 PORT。',
+      syls: [{ t: 'sup', ipa: 'sə', kind: 'schwa' }, { t: 'PORT', ipa: 'ˈpɔːt', kind: 'stressed' }] },
+    { word: 'tomorrow', zh: '明天', tip: 'to 弱读成 /tə/，第二音节饱满重读。',
+      syls: [{ t: 'to', ipa: 'tə', kind: 'schwa' }, { t: 'MOR', ipa: 'ˈmɒ', kind: 'stressed' }, { t: 'row', ipa: 'rəʊ', kind: 'normal' }] }
+  ];
+
+  const CONNECTED = [
+    { phrase: 'not at all', tag: '辅音 + 元音连读', ipa: '/nɒ-tæ-tɔːl/', tip: '前词尾辅音 t 顺势牵手后词首元音，听起来像 no-ta-tall。' },
+    { phrase: 'an apple', tag: '辅音 + 元音连读', ipa: '/ə-ˈnæpl/', tip: 'n 直接贴到 apple 开头，不要在两词中间硬断气。' },
+    { phrase: 'good morning', tag: '失去爆破', ipa: '/gʊ(d) ˈmɔːnɪŋ/', tip: 'good 词尾的 d 只摆舌位留极短停顿，不爆出“德”音。' },
+    { phrase: 'want to go', tag: '高频弱读同化', ipa: '/ˈwɒnə gəʊ/', tip: '自然口语中 want to 高度压缩为 wanna，能量集中在 go。' },
+    { phrase: 'kind of tired', tag: '高频弱读连读', ipa: '/ˈkaɪndə ˈtaɪəd/', tip: 'of 弱读成 /ə/ 并连到 kind 后面，形成 kinda。' },
+    { phrase: 'did you see it', tag: '音变融合', ipa: '/ˈdɪdʒə ˈsiːjɪt/', tip: 'd 遇 y 融合成 /dʒ/（didja），see 和 it 之间自然滑出过渡音。' }
+  ];
+
+  const PREPOSITIONS = {
+    at: {
+      title: 'AT · 坐标点 / 精准靶心',
+      core: '把对象看成一个不关心内部空间的“点”（地图坐标、时刻刻度、瞄准目标）。',
+      svg: `<svg width="160" height="110" viewBox="0 0 160 110" fill="none">
+        <line x1="20" y1="55" x2="140" y2="55" stroke="var(--svg-outline)" stroke-dasharray="3 3"/>
+        <line x1="80" y1="15" x2="80" y2="95" stroke="var(--svg-outline)" stroke-dasharray="3 3"/>
+        <circle cx="80" cy="55" r="24" stroke="var(--accent-indigo)" stroke-width="1.5" opacity="0.35"/>
+        <circle cx="80" cy="55" r="7" fill="var(--accent-terra)"/>
+        <text x="80" y="104" text-anchor="middle" fill="var(--svg-label)" font-size="10" font-family="monospace">POINT / TARGET</text>
+      </svg>`,
+      examples: [
+        { en: 'Meet me at the station.', zh: '在车站碰头（把车站看作地图上的一个坐标点）' },
+        { en: 'The class starts at 8:00.', zh: '八点整开始（时间轴上的精确刻度点）' },
+        { en: 'Look at the screen.', zh: '看屏幕（视线像箭头一样瞄准靶心）' }
+      ]
+    },
+    in: {
+      title: 'IN · 容器 / 包裹边界',
+      core: '对象被一个三维空间、平面边界或时间段完整包裹在内部。',
+      svg: `<svg width="160" height="110" viewBox="0 0 160 110" fill="none">
+        <rect x="42" y="22" width="76" height="62" rx="10" fill="var(--accent-indigo-soft)" stroke="var(--accent-indigo)" stroke-width="1.8"/>
+        <circle cx="80" cy="53" r="8" fill="var(--accent-terra)"/>
+        <text x="80" y="104" text-anchor="middle" fill="var(--svg-label)" font-size="10" font-family="monospace">CONTAINER / INSIDE</text>
+      </svg>`,
+      examples: [
+        { en: 'The keys are in my bag.', zh: '钥匙在包里（物理三维容器内部）' },
+        { en: 'She lives in Tokyo.', zh: '她住在东京（城市行政边界内部）' },
+        { en: 'I will finish it in ten minutes.', zh: '十分钟内完成（被包裹在 10 分钟时间段里）' }
+      ]
+    },
+    on: {
+      title: 'ON · 接触 / 支撑表面',
+      core: '两个物体紧贴接触并获得支撑（不仅限于“上面”，墙面、天花板、日程页也用 ON）。',
+      svg: `<svg width="160" height="110" viewBox="0 0 160 110" fill="none">
+        <line x1="28" y1="68" x2="132" y2="68" stroke="var(--accent-indigo)" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="64" y="42" width="32" height="26" rx="5" fill="var(--accent-terra-soft)" stroke="var(--accent-terra)" stroke-width="1.8"/>
+        <text x="80" y="104" text-anchor="middle" fill="var(--svg-label)" font-size="10" font-family="monospace">SURFACE / CONTACT</text>
+      </svg>`,
+      examples: [
+        { en: 'Put the cup on the desk.', zh: '把杯子放桌上（与桌面直接接触）' },
+        { en: 'There is a clock on the wall.', zh: '墙上有个钟（紧贴在墙面这个表面上）' },
+        { en: 'See you on Monday.', zh: '周一见（贴在日历“周一”那一页上）' }
+      ]
+    },
+    to: {
+      title: 'TO · 方向箭头 / 终点',
+      core: '带有明确方向性的移动或能量传递，最终指向接收终点。',
+      svg: `<svg width="160" height="110" viewBox="0 0 160 110" fill="none">
+        <circle cx="34" cy="54" r="5" fill="var(--svg-outline)"/>
+        <line x1="42" y1="54" x2="112" y2="54" stroke="var(--accent-indigo)" stroke-width="2"/>
+        <polyline points="104,46 114,54 104,62" stroke="var(--accent-indigo)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="126" cy="54" r="8" fill="var(--accent-terra)"/>
+        <text x="80" y="104" text-anchor="middle" fill="var(--svg-label)" font-size="10" font-family="monospace">DIRECTION / DESTINATION</text>
+      </svg>`,
+      examples: [
+        { en: 'I walk to work every morning.', zh: '我每天走路去上班（移动终点是公司）' },
+        { en: 'Send this file to me.', zh: '把文件发给我（传递终点是我）' },
+        { en: 'Listen to the rhythm.', zh: '听节奏（把注意力投向节奏这个终点）' }
+      ]
+    }
+  };
+
+  const FRAMING_MODELS = [
+    {
+      title: 'There be vs Have（镜头先给场景，还是先给主角）',
+      desc: '中文都说“有”，但英语严格区分观察视角：镜头先扫一个空间、再让新物体登场用 There be；镜头已经锁定主角、看主角拥有什么用 Have。',
+      items: [
+        { en: 'There is a coffee shop near my office.', zh: '镜头先给“公司附近”这个场景 → 冒出一家咖啡馆（存在）' },
+        { en: 'I have a small coffee machine at home.', zh: '镜头锁定“我”这个主角 → 我拥有一台咖啡机（归属）' }
+      ]
+    },
+    {
+      title: 'a / an vs the（双方大脑里是否已经锁定同一个对象）',
+      desc: '不要背“第一次用 a、第二次用 the”的死规矩。底层逻辑只有一个：听话人能不能在当下场景里唯一锁定你指的是哪一个。',
+      items: [
+        { en: 'Can you pass me a pen?', zh: '递给我一支笔（桌上随便哪一支都行，未唯一锁定）' },
+        { en: 'Can you pass me the pen?', zh: '把那支笔递给我（双方都知道就指手边那唯一的一支）' }
+      ]
+    }
+  ];
+
+  /* ========================================================================
+     2. STATE & PERSISTENCE
+     ======================================================================== */
+  const STORAGE_KEY = 'aether_lingua_state_v1';
+  const defaultState = {
+    module: 'phonetics',
+    subtab: 'chart',
+    accent: 'US',
+    rate: 1.0,
+    theme: 'light',
+    selectedId: 'i_long',
+    mastered: [],
+    phonicsFilter: 'all',
+    prep: 'at',
+    quizMode: 'normal',
+    quizStreak: 0,
+    quizTotal: 0,
+    quizCorrect: 0
+  };
+  let state = Object.assign({}, defaultState);
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    state = Object.assign({}, defaultState, saved);
+    if (!Array.isArray(state.mastered)) state.mastered = [];
+  } catch (e) {}
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  /* ========================================================================
+     3. MULTI-TRACK REAL-HUMAN AUDIO ENGINE
+     Priority: Local Imported / ./audio/phonemes/{id}.mp3 -> Youdao Real Voice -> Web Speech API
+     ======================================================================== */
+  const sharedAudio = new Audio();
+  sharedAudio.preload = 'auto';
+  const localAudioMap = new Map(); // phoneme.id -> objectURL or relative URL
+  let playSessionToken = 0;
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function stopAllAudio() {
+    playSessionToken++;
+    try { sharedAudio.pause(); sharedAudio.currentTime = 0; } catch (e) {}
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+    document.querySelectorAll('.speaking, .playing').forEach(el => {
+      el.classList.remove('speaking', 'playing');
+    });
+  }
+
+  function playUrlOnce(url, rate) {
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const done = (ok, err) => {
+        if (settled) return;
+        settled = true;
+        sharedAudio.onended = null;
+        sharedAudio.onerror = null;
+        clearTimeout(timer);
+        ok ? resolve() : reject(err || new Error('audio failed'));
+      };
+      const timer = setTimeout(() => done(false, new Error('timeout')), 6500);
+      sharedAudio.onended = () => done(true);
+      sharedAudio.onerror = () => done(false, new Error('error'));
+      try {
+        sharedAudio.src = url;
+        sharedAudio.playbackRate = rate || 1.0;
+        const p = sharedAudio.play();
+        if (p && typeof p.then === 'function') {
+          p.catch(err => done(false, err));
+        }
+      } catch (err) {
+        done(false, err);
+      }
+    });
+  }
+
+  function speakTTS(text, rate) {
+    return new Promise((resolve, reject) => {
+      if (!('speechSynthesis' in window)) return reject(new Error('no tts'));
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = state.accent === 'UK' ? 'en-GB' : 'en-US';
+        u.rate = rate || state.rate;
+        u.onend = () => resolve();
+        u.onerror = () => reject(new Error('tts error'));
+        window.speechSynthesis.speak(u);
+      } catch (e) {
+        reject(e);
+      }
+    });
+  }
+
+  async function speakText(text, highlightEl) {
+    const token = ++playSessionToken;
+    document.querySelectorAll('.speaking').forEach(el => el.classList.remove('speaking'));
+    if (highlightEl) highlightEl.classList.add('speaking');
+
+    const type = state.accent === 'UK' ? 1 : 2;
+    const dictUrl = 'https://dict.youdao.com/dictvoice?audio=' + encodeURIComponent(text) + '&type=' + type;
+
+    try {
+      await playUrlOnce(dictUrl, state.rate);
+    } catch (e) {
+      if (token !== playSessionToken) return;
+      try {
+        await speakTTS(text, state.rate);
+      } catch (e2) {
+        showToast('当前环境拦截了发声，请在 Safari / Edge 浏览器中打开');
+      }
+    } finally {
+      if (token === playSessionToken && highlightEl) {
+        highlightEl.classList.remove('speaking');
+      }
+    }
+  }
+
+  async function playPhonemeSample(p, mode) {
+    // mode: 'pure' (local MP3 > pureWord > 3-word rhythm focus) or 'words' (3 anchor words)
+    const token = ++playSessionToken;
+    document.querySelectorAll('.speaking, .playing').forEach(el => el.classList.remove('speaking', 'playing'));
+    const card = document.querySelector(`.ipa-card[data-id="${p.id}"]`);
+    if (card) card.classList.add('playing');
+
+    const finish = () => {
+      if (token === playSessionToken && card) card.classList.remove('playing');
+    };
+
+    if (mode !== 'words') {
+      // 1. Check imported local pack first
+      if (localAudioMap.has(p.id)) {
+        try {
+          await playUrlOnce(localAudioMap.get(p.id), state.rate);
+          finish();
+          return;
+        } catch (e) {}
+      }
+      // 2. If served via HTTP(S), try ./audio/phonemes/{id}.mp3 once silently
+      if (location.protocol === 'http:' || location.protocol === 'https:') {
+        const relUrl = './audio/phonemes/' + p.id + '.mp3';
+        try {
+          await playUrlOnce(relUrl, state.rate);
+          localAudioMap.set(p.id, relUrl);
+          updateLocalPackUI();
+          finish();
+          return;
+        } catch (e) {}
+      }
+      // 3. Direct pure vowel homophone when available
+      if (p.pureWord) {
+        const type = state.accent === 'UK' ? 1 : 2;
+        const url = 'https://dict.youdao.com/dictvoice?audio=' + encodeURIComponent(p.pureWord) + '&type=' + type;
+        try {
+          await playUrlOnce(url, Math.max(0.75, state.rate * 0.9));
+          finish();
+          return;
+        } catch (e) {}
+      }
+    }
+
+    // 4. Rhythmically play the 3 anchor words with live highlighting
+    for (let i = 0; i < p.words.length; i++) {
+      if (token !== playSessionToken) return;
+      const wObj = p.words[i];
+      const chips = document.querySelectorAll(`.anchor-chip[data-pid="${p.id}"][data-widx="${i}"]`);
+      chips.forEach(c => c.classList.add('speaking'));
+      const type = state.accent === 'UK' ? 1 : 2;
+      const url = 'https://dict.youdao.com/dictvoice?audio=' + encodeURIComponent(wObj.w) + '&type=' + type;
+      try {
+        await playUrlOnce(url, state.rate);
+      } catch (e) {
+        if (token !== playSessionToken) return;
+        try { await speakTTS(wObj.w, state.rate); } catch (e2) {}
+      }
+      chips.forEach(c => c.classList.remove('speaking'));
+      if (i < p.words.length - 1) {
+        await new Promise(r => setTimeout(r, 220));
+      }
+    }
+    finish();
+  }
+
+  /* Filename matching for open-source GitHub packs */
+  const ALIAS_MAP = {
+    'i_long': ['i_long', 'iː', 'i:', 'ii', 'ee', 'iy', 'long_i'],
+    'i_short': ['i_short', 'ɪ', 'ih', 'short_i', 'i'],
+    'e': ['e', 'ɛ', 'eh'],
+    'ae': ['ae', 'æ'],
+    'er_long': ['er_long', 'ɜː', 'ɜ:', 'ɝ', 'er', 'ir', 'ur', 'ɜ'],
+    'schwa': ['schwa', 'ə', 'ax', 'uh'],
+    'caret': ['caret', 'ʌ', 'ah', 'u_caret'],
+    'u_long': ['u_long', 'uː', 'u:', 'uu', 'uw', 'oo_long'],
+    'u_short': ['u_short', 'ʊ', 'uh_round', 'oo_short', 'u'],
+    'o_long': ['o_long', 'ɔː', 'ɔ:', 'ao', 'aw', 'or'],
+    'o_short': ['o_short', 'ɒ', 'o', 'short_o'],
+    'a_long': ['a_long', 'ɑː', 'ɑ:', 'aa', 'ar', 'ɑ'],
+    'ei': ['ei', 'eɪ', 'ey', 'ay'],
+    'ai': ['ai', 'aɪ'],
+    'oi': ['oi', 'ɔɪ', 'oy'],
+    'ou': ['ou', 'əʊ', 'oʊ', 'ow'],
+    'au': ['au', 'aʊ'],
+    'ia': ['ia', 'ɪə', 'iə', 'ear'],
+    'ea': ['ea', 'eə', 'ɛə', 'air'],
+    'ua': ['ua', 'ʊə', 'uə'],
+    'p': ['p'], 'b': ['b'], 't': ['t'], 'd': ['d'], 'k': ['k'], 'g': ['g', 'ɡ'],
+    'f': ['f'], 's': ['s'], 'h': ['h'], 'm': ['m'], 'n': ['n'],
+    'ng': ['ng', 'ŋ'], 'w': ['w'], 'j': ['j'], 'v': ['v'],
+    'theta': ['theta', 'θ', 'th_voiceless', 'th'],
+    'eth': ['eth', 'ð', 'dh', 'th_voiced'],
+    'z': ['z'], 'sh': ['sh', 'ʃ'], 'zh': ['zh', 'ʒ'], 'r': ['r', 'ɹ'],
+    'ch': ['ch', 'tʃ', 'tsh'], 'jh': ['jh', 'dʒ', 'dzh'],
+    'tr': ['tr'], 'dr': ['dr'], 'ts': ['ts'], 'dz': ['dz'], 'l': ['l']
+  };
+
+  function handleLocalPackFiles(fileList) {
+    let matched = 0;
+    const files = Array.from(fileList || []);
+    files.forEach(file => {
+      if (!/\.(mp3|ogg|wav|m4a)$/i.test(file.name)) return;
+      const base = file.name.replace(/\.(mp3|ogg|wav|m4a)$/i, '').replace(/_isolation$/i, '').trim().toLowerCase();
+      for (const [pid, aliases] of Object.entries(ALIAS_MAP)) {
+        if (aliases.some(a => a.toLowerCase() === base)) {
+          localAudioMap.set(pid, URL.createObjectURL(file));
+          matched++;
+          break;
+        }
+      }
+    });
+    updateLocalPackUI();
+    renderManifestGrid();
+    showToast(matched > 0 ? `已匹配加载 ${matched} 个本地纯单音音频` : '未识别到匹配文件名，请对照部署清单检查');
+  }
+
+  function updateLocalPackUI() {
+    const count = localAudioMap.size;
+    document.getElementById('localPackBadge').textContent = `${count}/48 本地`;
+    document.getElementById('capsuleDot').classList.toggle('local', count > 0);
+    document.getElementById('engineStatusText').textContent = count > 0
+      ? `已挂载 ${count}/48 个本地纯单音 MP3，未覆盖项自动使用真人词典语音。`
+      : '默认启用真人词典语音（离线自动回退系统 TTS）；导入开源 MP3 后可升级 48/48 全纯单音。';
+  }
+
+  /* ========================================================================
+     4. VOCAL TRACT SVG RENDERER
+     ======================================================================== */
+  function buildVocalTractSVG(organs, voiced) {
+    const active = new Set(organs || []);
+    const accent = voiced ? 'var(--accent-terra)' : 'var(--accent-indigo)';
+    const soft = voiced ? 'var(--accent-terra-soft)' : 'var(--accent-indigo-soft)';
+
+    const st = (key) => active.has(key) ? accent : 'var(--svg-idle)';
+    const fl = (key) => active.has(key) ? soft : 'var(--svg-idle-fill)';
+    const sw = (key) => active.has(key) ? '2.4' : '1.3';
+
+    return `
+      <svg class="tract-svg" viewBox="0 0 320 185" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="口腔发音部位剖面示意图">
+        <!-- Head / Nasal / Oral outer architectural silhouette -->
+        <path d="M58 40 C80 18, 175 14, 222 42 C258 64, 266 115, 250 175" stroke="var(--svg-outline)" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M58 40 L42 62 C38 68, 43 76, 54 78" stroke="var(--svg-outline)" stroke-width="1.3" stroke-linecap="round"/>
+        <!-- Nasal cavity faint line -->
+        <path d="M62 60 C105 42, 165 44, 198 70" stroke="var(--svg-outline)" stroke-width="1" stroke-dasharray="3 3"/>
+
+        <!-- Lips -->
+        <g id="org-lips">
+          <path d="M46 84 C56 80, 62 84, 60 92 C54 94, 46 92, 46 84 Z" fill="${fl('lips')}" stroke="${st('lips')}" stroke-width="${sw('lips')}"/>
+          <path d="M48 110 C56 108, 63 111, 61 119 C54 121, 47 118, 48 110 Z" fill="${fl('lips')}" stroke="${st('lips')}" stroke-width="${sw('lips')}"/>
+        </g>
+
+        <!-- Upper & Lower Teeth -->
+        <g id="org-teeth">
+          <rect x="64" y="84" width="9" height="12" rx="2.5" fill="${fl('teeth')}" stroke="${st('teeth')}" stroke-width="${sw('teeth')}"/>
+          <rect x="65" y="106" width="9" height="11" rx="2.5" fill="${fl('teeth')}" stroke="${st('teeth')}" stroke-width="${sw('teeth')}"/>
+        </g>
+
+        <!-- Alveolar Ridge (上齿龈) -->
+        <path d="M76 82 Q88 72 102 74" stroke="${st('alveolar')}" stroke-width="${active.has('alveolar') ? 4.2 : 2}" stroke-linecap="round"/>
+
+        <!-- Hard Palate (硬腭) -->
+        <path d="M104 74 Q134 62 162 72" stroke="${st('palate')}" stroke-width="${active.has('palate') ? 4.2 : 2}" stroke-linecap="round"/>
+
+        <!-- Velum / Soft Palate (软腭) -->
+        <path d="M164 73 Q188 80 194 102" stroke="${st('velum')}" stroke-width="${active.has('velum') ? 4.2 : 2}" stroke-linecap="round"/>
+
+        <!-- Tongue 3 Zones (前 / 中 / 后舌) -->
+        <path d="M74 114 C86 98, 108 94, 120 97 L118 122 C96 124, 80 123, 74 114 Z" fill="${fl('tongueFront')}" stroke="${st('tongueFront')}" stroke-width="${sw('tongueFront')}"/>
+        <path d="M120 97 C136 93, 152 94, 162 100 L158 126 C142 126, 128 124, 118 122 Z" fill="${fl('tongueCenter')}" stroke="${st('tongueCenter')}" stroke-width="${sw('tongueCenter')}"/>
+        <path d="M162 100 C176 106, 184 120, 182 138 L158 136 L158 126 Z" fill="${fl('tongueBack')}" stroke="${st('tongueBack')}" stroke-width="${sw('tongueBack')}"/>
+
+        <!-- Throat & Vocal Cords (声带) -->
+        <path d="M196 110 L196 172" stroke="var(--svg-outline)" stroke-width="1.3"/>
+        <path d="M156 144 L156 172" stroke="var(--svg-outline)" stroke-width="1.3"/>
+        <g class="${voiced ? 'cord-vibrating' : ''}">
+          <line x1="160" y1="156" x2="192" y2="156" stroke="${voiced ? 'var(--accent-terra)' : 'var(--svg-idle)'}" stroke-width="${voiced ? 2.6 : 1.5}" stroke-linecap="round"/>
+          <line x1="164" y1="162" x2="188" y2="162" stroke="${voiced ? 'var(--accent-terra)' : 'var(--svg-idle)'}" stroke-width="${voiced ? 2.0 : 1.2}" stroke-linecap="round"/>
+        </g>
+
+        <!-- Minimal Architectural Callout Labels -->
+        <text x="14" y="96" fill="${active.has('lips') ? accent : 'var(--svg-label)'}" font-size="10">双唇</text>
+        <text x="20" y="132" fill="${active.has('teeth') ? accent : 'var(--svg-label)'}" font-size="10">上下齿</text>
+        <text x="72" y="58" fill="${active.has('alveolar') ? accent : 'var(--svg-label)'}" font-size="10">上齿龈</text>
+        <text x="122" y="50" fill="${active.has('palate') ? accent : 'var(--svg-label)'}" font-size="10">硬腭</text>
+        <text x="182" y="64" fill="${active.has('velum') ? accent : 'var(--svg-label)'}" font-size="10">软腭</text>
+        <text x="86" y="144" fill="${active.has('tongueFront') ? accent : 'var(--svg-label)'}" font-size="9.5">前舌</text>
+        <text x="122" y="144" fill="${active.has('tongueCenter') ? accent : 'var(--svg-label)'}" font-size="9.5">中舌</text>
+        <text x="206" y="128" fill="${active.has('tongueBack') ? accent : 'var(--svg-label)'}" font-size="9.5">后舌</text>
+        <text x="206" y="162" fill="${voiced ? 'var(--accent-terra)' : 'var(--svg-label)'}" font-size="10">声带${voiced ? ' · 震动' : ' · 静止'}</text>
+      </svg>
+    `;
+  }
+
+  /* ========================================================================
+     5. RENDER FUNCTIONS
+     ======================================================================== */
+  function highlightWord(word, hi) {
+    if (!hi) return word;
+    const idx = word.toLowerCase().indexOf(hi.toLowerCase());
+    if (idx === -1) return word;
+    return word.slice(0, idx) + '<em>' + word.slice(idx, idx + hi.length) + '</em>' + word.slice(idx + hi.length);
+  }
+
+  function getSelectedPhoneme() {
+    return PHONEMES.find(p => p.id === state.selectedId) || PHONEMES[0];
+  }
+
+  function renderIpaGroups() {
+    const root = document.getElementById('ipaGroupsContainer');
+    root.innerHTML = GROUPS.map(g => {
+      const list = PHONEMES.filter(p => p.group === g.id);
+      return `
+        <div class="ipa-group">
+          <div class="ipa-group-head">
+            <span class="ipa-group-title">${g.title}</span>
+            <span class="ipa-group-note">${g.note}</span>
+          </div>
+          <div class="ipa-grid">
+            ${list.map(p => {
+              const isSel = p.id === state.selectedId;
+              const isDone = state.mastered.includes(p.id);
+              const sym = state.accent === 'UK' ? p.ipa : p.us;
+              return `
+                <button type="button" class="ipa-card ${p.voiced ? 'voiced' : ''} ${isSel ? 'selected' : ''}" data-id="${p.id}">
+                  <div class="ipa-top">
+                    <span class="ipa-sym">${sym}</span>
+                    <span class="ipa-badge" title="${p.voiced ? '浊音（声带震动）' : '清音（声带不震）'}"></span>
+                  </div>
+                  <div class="ipa-word">${p.words[0].w}</div>
+                  <div class="ipa-tag">${p.sub}</div>
+                  ${isDone ? '<span class="mastered-mark" aria-label="已掌握">✓</span>' : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    root.querySelectorAll('.ipa-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.id;
+        state.selectedId = id;
+        saveState();
+        renderIpaGroups();
+        renderInspector();
+        playPhonemeSample(getSelectedPhoneme(), 'pure');
+      });
+    });
+
+    updateProgressUI();
+  }
+
+  function updateProgressUI() {
+    const cnt = state.mastered.length;
+    document.getElementById('masteredCount').textContent = String(cnt);
+    document.getElementById('masteredBar').style.width = ((cnt / PHONEMES.length) * 100).toFixed(1) + '%';
+  }
+
+  function buildInspectorHTML(p) {
+    const isDone = state.mastered.includes(p.id);
+    const mainSym = state.accent === 'UK' ? p.ipa : p.us;
+    const altSym = state.accent === 'UK' ? `美 ${p.us}` : `英 ${p.ipa}`;
+    const hasPure = localAudioMap.has(p.id) || !!p.pureWord;
+
+    return `
+      <div class="insp-header">
+        <div>
+          <div class="insp-symbol-row">
+            <span class="insp-ipa">${mainSym}</span>
+            <span class="insp-variant">${altSym}</span>
+          </div>
+          <div class="insp-cat">${p.sub}</div>
+        </div>
+        <button type="button" class="master-toggle ${isDone ? 'done' : ''}" data-action="toggle-master">
+          ${isDone ? '✓ 已掌握' : '标记掌握'}
+        </button>
+      </div>
+
+      <div class="tract-box">
+        ${buildVocalTractSVG(p.organs, p.voiced)}
+        <div class="tract-meta">
+          <span>手贴喉结感受震动</span>
+          <span class="voicing-pill ${p.voiced ? 'voiced' : 'voiceless'}">
+            ${p.voiced ? '● 浊音 · 声带震动' : '○ 清音 · 声带静止'}
+          </span>
+        </div>
+      </div>
+
+      <div class="play-row">
+        <button type="button" class="btn-primary" data-action="play-pure">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+          <span>${hasPure ? '纯单音示范' : '三词聚焦听音'}</span>
+        </button>
+        <button type="button" class="btn-secondary" data-action="play-words">
+          <span>连读 3 个例词</span>
+        </button>
+      </div>
+
+      <div class="insp-block">
+        <div class="insp-block-label">口腔肌肉动作</div>
+        <p class="insp-text">${p.action}</p>
+      </div>
+
+      <div class="insp-block">
+        <div class="insp-block-label">成年人避坑警报</div>
+        <div class="insp-warn">${p.pitfall}</div>
+      </div>
+
+      <div class="insp-block">
+        <div class="insp-block-label">熟词锚点（点击单词单独听）</div>
+        <div class="anchor-list">
+          ${p.words.map((w, i) => `
+            <button type="button" class="anchor-chip" data-pid="${p.id}" data-widx="${i}" data-word="${w.w}">
+              <div class="anchor-word">${highlightWord(w.w, w.hi)}</div>
+              <div class="anchor-ipa">${w.ipa}</div>
+              <div class="anchor-zh">${w.zh}</div>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function bindInspectorEvents(container, p) {
+    const masterBtn = container.querySelector('[data-action="toggle-master"]');
+    if (masterBtn) {
+      masterBtn.addEventListener('click', () => {
+        const idx = state.mastered.indexOf(p.id);
+        if (idx >= 0) state.mastered.splice(idx, 1);
+        else state.mastered.push(p.id);
+        saveState();
+        renderIpaGroups();
+        renderInspector();
+      });
+    }
+    const pureBtn = container.querySelector('[data-action="play-pure"]');
+    if (pureBtn) pureBtn.addEventListener('click', () => playPhonemeSample(p, 'pure'));
+    const wordsBtn = container.querySelector('[data-action="play-words"]');
+    if (wordsBtn) wordsBtn.addEventListener('click', () => playPhonemeSample(p, 'words'));
+    container.querySelectorAll('.anchor-chip').forEach(chip => {
+      chip.addEventListener('click', () => speakText(chip.dataset.word, chip));
+    });
+  }
+
+  function renderInspector() {
+    const p = getSelectedPhoneme();
+    const html = buildInspectorHTML(p);
+    const desk = document.getElementById('desktopInspector');
+    const mob = document.getElementById('mobileInspector');
+    desk.innerHTML = html;
+    mob.innerHTML = html;
+    bindInspectorEvents(desk, p);
+    bindInspectorEvents(mob, p);
+
+    // Update mobile dock
+    document.getElementById('dockIpa').textContent = state.accent === 'UK' ? p.ipa : p.us;
+    document.getElementById('dockWord').textContent = `${p.words[0].w} · ${p.sub}`;
+  }
+
+  function renderPairs() {
+    const root = document.getElementById('pairsContainer');
+    root.innerHTML = MINIMAL_PAIRS.map(pair => `
+      <div class="panel-card" data-pair-id="${pair.id}">
+        <div class="pair-head">
+          <span class="pair-ipa-title">${pair.title}</span>
+          <button type="button" class="pair-ab-btn" data-ab="${pair.id}">A → B 连读对比</button>
+        </div>
+        <div class="pair-sides">
+          <button type="button" class="pair-word-btn" data-side="a" data-word="${pair.a.w}">
+            <div class="pair-w">${pair.a.w}</div>
+            <div class="pair-p">${pair.a.ipa}</div>
+            <div class="pair-z">${pair.a.zh}</div>
+          </button>
+          <button type="button" class="pair-word-btn" data-side="b" data-word="${pair.b.w}">
+            <div class="pair-w">${pair.b.w}</div>
+            <div class="pair-p">${pair.b.ipa}</div>
+            <div class="pair-z">${pair.b.zh}</div>
+          </button>
+        </div>
+        <div class="pair-tip">${pair.tip}</div>
+      </div>
+    `).join('');
+
+    root.querySelectorAll('.pair-word-btn').forEach(btn => {
+      btn.addEventListener('click', () => speakText(btn.dataset.word, btn));
+    });
+    root.querySelectorAll('.pair-ab-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const card = btn.closest('.panel-card');
+        const btnA = card.querySelector('[data-side="a"]');
+        const btnB = card.querySelector('[data-side="b"]');
+        const token = ++playSessionToken;
+        document.querySelectorAll('.speaking').forEach(el => el.classList.remove('speaking'));
+        const type = state.accent === 'UK' ? 1 : 2;
+        for (const el of [btnA, btnB]) {
+          if (token !== playSessionToken) return;
+          el.classList.add('speaking');
+          const url = 'https://dict.youdao.com/dictvoice?audio=' + encodeURIComponent(el.dataset.word) + '&type=' + type;
+          try { await playUrlOnce(url, state.rate); } catch (e) {
+            if (token !== playSessionToken) return;
+            try { await speakTTS(el.dataset.word, state.rate); } catch (e2) {}
+          }
+          el.classList.remove('speaking');
+          await new Promise(r => setTimeout(r, 260));
+        }
+      });
+    });
+  }
+
+  /* Quiz Logic */
+  let currentQuiz = null;
+  function updateQuizStatsUI() {
+    document.getElementById('quizStreak').textContent = String(state.quizStreak);
+    document.getElementById('quizAcc').textContent = state.quizTotal > 0
+      ? Math.round((state.quizCorrect / state.quizTotal) * 100) + '%'
+      : '—';
+  }
+
+  function nextQuizQuestion() {
+    const target = PHONEMES[Math.floor(Math.random() * PHONEMES.length)];
+    const samePool = PHONEMES.filter(p => p.group === target.group && p.id !== target.id);
+    const distractors = [];
+    while (distractors.length < 3 && samePool.length > 0) {
+      const idx = Math.floor(Math.random() * samePool.length);
+      distractors.push(samePool.splice(idx, 1)[0]);
+    }
+    const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+    const wordObj = target.words[Math.floor(Math.random() * target.words.length)];
+    currentQuiz = { target, wordObj, options, answered: false };
+
+    const revealEl = document.getElementById('quizWordReveal');
+    revealEl.innerHTML = state.quizMode === 'blind'
+      ? '盲听模式 · 隐藏拼写'
+      : `${highlightWord(wordObj.w, wordObj.hi)} <span style="font-size:14px;color:var(--ink-muted);font-weight:400;">(${wordObj.zh})</span>`;
+    document.getElementById('quizHint').textContent = state.quizMode === 'blind'
+      ? '纯听发音，选出该词包含的目标音标'
+      : '听音并对照下划线字母，选出对应音标';
+    document.getElementById('quizFeedbackText').textContent = '';
+
+    const optRoot = document.getElementById('quizOptions');
+    optRoot.innerHTML = options.map(opt => `
+      <button type="button" class="quiz-opt" data-opt-id="${opt.id}">
+        <div class="quiz-opt-ipa">${state.accent === 'UK' ? opt.ipa : opt.us}</div>
+        <div class="quiz-opt-sub">${opt.sub}</div>
+      </button>
+    `).join('');
+
+    optRoot.querySelectorAll('.quiz-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!currentQuiz || currentQuiz.answered) return;
+        currentQuiz.answered = true;
+        state.quizTotal++;
+        const isRight = btn.dataset.optId === currentQuiz.target.id;
+        if (isRight) {
+          state.quizCorrect++;
+          state.quizStreak++;
+          btn.classList.add('correct');
+          document.getElementById('quizFeedbackText').textContent =
+            `答对了！${currentQuiz.wordObj.w} (${currentQuiz.wordObj.ipa}) — ${currentQuiz.target.action}`;
+        } else {
+          state.quizStreak = 0;
+          btn.classList.add('wrong');
+          const rightBtn = optRoot.querySelector(`[data-opt-id="${currentQuiz.target.id}"]`);
+          if (rightBtn) rightBtn.classList.add('correct');
+          document.getElementById('quizFeedbackText').textContent =
+            `正确答案是 ${currentQuiz.target.ipa} · 例词 ${currentQuiz.wordObj.w} (${currentQuiz.wordObj.ipa})`;
+        }
+        if (state.quizMode === 'blind') {
+          revealEl.innerHTML = `${highlightWord(currentQuiz.wordObj.w, currentQuiz.wordObj.hi)} <span style="font-size:14px;color:var(--ink-muted);font-weight:400;">${currentQuiz.wordObj.ipa} · ${currentQuiz.wordObj.zh}</span>`;
+        }
+        optRoot.querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
+        saveState();
+        updateQuizStatsUI();
+      });
+    });
+
+    updateQuizStatsUI();
+  }
+
+  function renderPhonics() {
+    const root = document.getElementById('phonicsContainer');
+    const items = state.phonicsFilter === 'all'
+      ? PHONICS
+      : PHONICS.filter(x => x.cat === state.phonicsFilter);
+
+    root.innerHTML = items.map(item => `
+      <div class="panel-card">
+        <div class="phonics-top">
+          <span class="phonics-pattern">${item.pat}</span>
+          <span class="phonics-ipa">${item.ipa}</span>
+        </div>
+        <p class="phonics-rule">${item.rule}</p>
+        <div class="word-pills">
+          ${item.words.map(w => `<button type="button" class="word-pill" data-word="${w}">${w}</button>`).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    root.querySelectorAll('.word-pill').forEach(btn => {
+      btn.addEventListener('click', () => speakText(btn.dataset.word, btn));
+    });
+  }
+
+  function renderRhythm() {
+    const sRoot = document.getElementById('stressContainer');
+    sRoot.innerHTML = STRESS_WORDS.map(item => `
+      <button type="button" class="panel-card stress-card" style="text-align:left;" data-word="${item.word}">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <strong style="font-size:17px;">${item.word}</strong>
+          <span style="font-size:12.5px;color:var(--ink-muted);">${item.zh} · 点击听节奏</span>
+        </div>
+        <div class="syl-row">
+          ${item.syls.map(s => `
+            <span class="syl-box ${s.kind}">
+              <div class="syl-txt">${s.t}</div>
+              <div class="syl-ipa">/${s.ipa}/</div>
+            </span>
+          `).join('')}
+        </div>
+        <p style="font-size:12.5px;color:var(--ink-secondary);">${item.tip}</p>
+      </button>
+    `).join('');
+    sRoot.querySelectorAll('.stress-card').forEach(btn => {
+      btn.addEventListener('click', () => speakText(btn.dataset.word, btn));
+    });
+
+    const cRoot = document.getElementById('connectedContainer');
+    cRoot.innerHTML = CONNECTED.map(item => `
+      <button type="button" class="panel-card stress-card" style="text-align:left;" data-word="${item.phrase}">
+        <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;color:var(--accent-terra);margin-bottom:4px;">${item.tag}</div>
+        <div style="font-size:17px;font-weight:600;margin-bottom:2px;">${item.phrase}</div>
+        <div style="font-family:var(--font-mono);font-size:12px;color:var(--accent-indigo);margin-bottom:8px;">${item.ipa}</div>
+        <p style="font-size:12.5px;color:var(--ink-secondary);line-height:1.5;">${item.tip}</p>
+      </button>
+    `).join('');
+    cRoot.querySelectorAll('.stress-card').forEach(btn => {
+      btn.addEventListener('click', () => speakText(btn.dataset.word, btn));
+    });
+  }
+
+  function renderLogic() {
+    const p = PREPOSITIONS[state.prep] || PREPOSITIONS.at;
+    document.querySelectorAll('.prep-tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.prep === state.prep);
+    });
+    const detail = document.getElementById('prepDetail');
+    detail.innerHTML = `
+      <div class="prep-svg-box">
+        ${p.svg}
+        <div style="font-size:14px;font-weight:600;margin-top:8px;">${p.title}</div>
+      </div>
+      <div>
+        <p style="font-size:13.5px;color:var(--ink-secondary);margin-bottom:12px;line-height:1.6;">${p.core}</p>
+        ${p.examples.map(ex => `
+          <button type="button" class="sent-btn" data-sent="${ex.en}">
+            <div class="sent-en">${ex.en}</div>
+            <div class="sent-zh">${ex.zh}</div>
+          </button>
+        `).join('')}
+      </div>
+    `;
+    detail.querySelectorAll('.sent-btn').forEach(btn => {
+      btn.addEventListener('click', () => speakText(btn.dataset.sent, btn));
+    });
+
+    const fRoot = document.getElementById('framingContainer');
+    fRoot.innerHTML = FRAMING_MODELS.map(m => `
+      <div class="panel-card">
+        <h3 style="font-size:16px;font-weight:600;margin-bottom:6px;">${m.title}</h3>
+        <p style="font-size:13px;color:var(--ink-secondary);margin-bottom:14px;line-height:1.6;">${m.desc}</p>
+        ${m.items.map(it => `
+          <button type="button" class="sent-btn" data-sent="${it.en}">
+            <div class="sent-en">${it.en}</div>
+            <div class="sent-zh">${it.zh}</div>
+          </button>
+        `).join('')}
+      </div>
+    `).join('');
+    fRoot.querySelectorAll('.sent-btn').forEach(btn => {
+      btn.addEventListener('click', () => speakText(btn.dataset.sent, btn));
+    });
+  }
+
+  function renderManifestGrid() {
+    const grid = document.getElementById('manifestGrid');
+    grid.innerHTML = PHONEMES.map(p => {
+      const loaded = localAudioMap.has(p.id);
+      return `
+        <div class="manifest-item ${loaded ? 'loaded' : ''}">
+          <span>${p.id}.mp3</span>
+          <span>${p.ipa}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  /* ========================================================================
+     6. NAVIGATION, THEME & CONTROLS WIRING
+     ======================================================================== */
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme === 'dark' ? 'dark' : 'light');
+    document.querySelectorAll('[data-theme-set]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.themeSet === state.theme);
+    });
+  }
+
+  function applyAudioPrefsUI() {
+    document.getElementById('capsuleLabel').textContent = `${state.accent} · ${Number(state.rate).toFixed(state.rate === 1 ? 1 : 2)}x`;
+    document.querySelectorAll('[data-accent]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.accent === state.accent);
+    });
+    document.querySelectorAll('[data-rate]').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.rate) === Number(state.rate));
+    });
+  }
+
+  function switchModule(mod) {
+    state.module = mod;
+    saveState();
+    document.querySelectorAll('.mod-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.module === mod);
+    });
+    document.querySelectorAll('.module-pane').forEach(sec => {
+      sec.classList.toggle('hidden', sec.id !== 'mod-' + mod);
+    });
+    updateMobileDockVisibility();
+  }
+
+  function switchSubtab(tab) {
+    state.subtab = tab;
+    saveState();
+    document.querySelectorAll('.subtab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.subtab === tab);
+    });
+    ['chart', 'pairs', 'quiz'].forEach(id => {
+      document.getElementById('subtab-' + id).classList.toggle('hidden', id !== tab);
+    });
+    if (tab === 'quiz' && !currentQuiz) nextQuizQuestion();
+    updateMobileDockVisibility();
+  }
+
+  function updateMobileDockVisibility() {
+    const show = state.module === 'phonetics' && state.subtab === 'chart';
+    document.getElementById('mobileDock').classList.toggle('hidden', !show);
+  }
+
+  function togglePopover(force) {
+    const pop = document.getElementById('settingsPopover');
+    const btn = document.getElementById('capsuleBtn');
+    const open = typeof force === 'boolean' ? force : !pop.classList.contains('open');
+    pop.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', String(open));
+  }
+
+  function toggleDrawer(open) {
+    document.getElementById('drawerBackdrop').classList.toggle('open', open);
+    document.getElementById('mobileDrawer').classList.toggle('open', open);
+  }
+
+  function init() {
+    // WeChat / QQ detection
+    const ua = navigator.userAgent || '';
+    if (/MicroMessenger|QQ\/|Weibo/i.test(ua)) {
+      document.getElementById('inappBanner').classList.remove('hidden');
+    }
+    document.getElementById('dismissInapp').addEventListener('click', () => {
+      document.getElementById('inappBanner').classList.add('hidden');
+    });
+
+    // Header module buttons
+    document.querySelectorAll('.mod-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchModule(btn.dataset.module));
+    });
+    document.getElementById('brandHome').addEventListener('click', (e) => {
+      e.preventDefault();
+      switchModule('phonetics');
+      switchSubtab('chart');
+    });
+
+    // Subtabs
+    document.querySelectorAll('.subtab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchSubtab(btn.dataset.subtab));
+    });
+
+    // Capsule Popover
+    document.getElementById('capsuleBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      togglePopover();
+    });
+    document.addEventListener('click', (e) => {
+      const pop = document.getElementById('settingsPopover');
+      const wrap = document.querySelector('.capsule-wrap');
+      if (pop.classList.contains('open') && !wrap.contains(e.target)) {
+        togglePopover(false);
+      }
+    });
+
+    // Accent / Rate / Theme controls
+    document.querySelectorAll('[data-accent]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.accent = btn.dataset.accent;
+        saveState();
+        applyAudioPrefsUI();
+        renderIpaGroups();
+        renderInspector();
+        if (currentQuiz) nextQuizQuestion();
+      });
+    });
+    document.querySelectorAll('[data-rate]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.rate = Number(btn.dataset.rate);
+        saveState();
+        applyAudioPrefsUI();
+      });
+    });
+    document.querySelectorAll('[data-theme-set]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.theme = btn.dataset.themeSet;
+        saveState();
+        applyTheme();
+      });
+    });
+
+    // Audio test, local import & manifest modal
+    document.getElementById('testAudioBtn').addEventListener('click', () => {
+      speakText('Welcome to aether Lingua.');
+      showToast('正在播放测试语音…');
+    });
+    document.getElementById('importPackBtn').addEventListener('click', () => {
+      document.getElementById('packFileInput').click();
+    });
+    document.getElementById('packFileInput').addEventListener('change', (e) => {
+      handleLocalPackFiles(e.target.files);
+      e.target.value = '';
+    });
+    document.getElementById('openManifestBtn').addEventListener('click', () => {
+      togglePopover(false);
+      renderManifestGrid();
+      document.getElementById('manifestModal').classList.add('open');
+    });
+    document.getElementById('closeManifestBtn').addEventListener('click', () => {
+      document.getElementById('manifestModal').classList.remove('open');
+    });
+    document.getElementById('manifestModal').addEventListener('click', (e) => {
+      if (e.target.id === 'manifestModal') {
+        document.getElementById('manifestModal').classList.remove('open');
+      }
+    });
+
+    // Mobile drawer & dock
+    document.getElementById('openDrawerBtn').addEventListener('click', () => toggleDrawer(true));
+    document.getElementById('drawerBackdrop').addEventListener('click', () => toggleDrawer(false));
+    document.getElementById('dockPlayBtn').addEventListener('click', () => {
+      playPhonemeSample(getSelectedPhoneme(), 'pure');
+    });
+
+    // Quiz controls
+    document.querySelectorAll('[data-quiz-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.quizMode = btn.dataset.quizMode;
+        saveState();
+        document.querySelectorAll('[data-quiz-mode]').forEach(b => b.classList.toggle('active', b.dataset.quizMode === state.quizMode));
+        nextQuizQuestion();
+      });
+    });
+    document.getElementById('quizPlayBtn').addEventListener('click', () => {
+      if (currentQuiz) speakText(currentQuiz.wordObj.w);
+    });
+    document.getElementById('quizNextBtn').addEventListener('click', () => {
+      nextQuizQuestion();
+      if (currentQuiz) speakText(currentQuiz.wordObj.w);
+    });
+
+    // Phonics filters
+    document.querySelectorAll('.filter-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.phonicsFilter = btn.dataset.pfilter;
+        saveState();
+        document.querySelectorAll('.filter-chip').forEach(b => b.classList.toggle('active', b.dataset.pfilter === state.phonicsFilter));
+        renderPhonics();
+      });
+    });
+
+    // Preposition tabs
+    document.querySelectorAll('.prep-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.prep = btn.dataset.prep;
+        saveState();
+        renderLogic();
+      });
+    });
+
+    // Global keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        togglePopover(false);
+        toggleDrawer(false);
+        document.getElementById('manifestModal').classList.remove('open');
+      } else if (e.code === 'Space' && !/INPUT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)) {
+        if (state.module === 'phonetics' && state.subtab === 'chart') {
+          e.preventDefault();
+          playPhonemeSample(getSelectedPhoneme(), 'pure');
+        }
+      }
+    });
+
+    // Initial render
+    applyTheme();
+    applyAudioPrefsUI();
+    updateLocalPackUI();
+    renderIpaGroups();
+    renderInspector();
+    renderPairs();
+    renderPhonics();
+    renderRhythm();
+    renderLogic();
+    switchModule(state.module);
+    switchSubtab(state.subtab);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
